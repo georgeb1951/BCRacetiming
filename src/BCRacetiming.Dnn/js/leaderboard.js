@@ -131,12 +131,23 @@
     return t;
   };
 
-  /* Use the theme's link color as the accent, so buttons match the site even without Bootstrap. */
+  /* Use the theme's link color as the accent, so buttons match the site even without Bootstrap.
+     Only links near the leaderboard are considered, and light colors (e.g. white menu links on a
+     dark header) are skipped so text on a white page always stays readable. */
+  function luminance(rgb) {
+    var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(rgb || "");
+    if (!m || (m[4] !== undefined && parseFloat(m[4]) < 0.5)) return null;
+    return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255;
+  }
+
   function themeAccent(root) {
     try {
-      var a = document.querySelector("#dnn_ContentPane a[href], main a[href], a[href]");
-      var c = a ? getComputedStyle(a).color : "";
-      if (c) root.style.setProperty("--bcrt-accent", c);
+      var scope = root.closest(".DnnModule") || root.closest("#dnn_ContentPane") || document.querySelector("#dnn_ContentPane") || document.body;
+      var links = Array.prototype.slice.call(scope.querySelectorAll("a[href]")).concat(Array.prototype.slice.call(document.querySelectorAll("#dnn_ContentPane a[href], main a[href]")));
+      for (var i = 0; i < links.length; i++) {
+        var c = getComputedStyle(links[i]).color, l = luminance(c);
+        if (l !== null && l < 0.55) { root.style.setProperty("--bcrt-accent", c); return; }
+      }
     } catch (e) { /* keep the CSS default */ }
   }
 
