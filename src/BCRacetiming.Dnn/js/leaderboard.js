@@ -1,0 +1,135 @@
+/* BC Race Timing leaderboard: polls the results API every RefreshSeconds and redraws. No dependencies. */
+(function () {
+  "use strict";
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]);
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function Board(root) {
+    this.root = root;
+    this.api = root.getAttribute("data-api");
+    this.eventId = root.getAttribute("data-event");
+    this.view = "overall";
+    this.race = null;
+    this.refresh = 30;
+    this.timer = null;
+    this.search = "";
+    this.build();
+    this.load();
+  }
+
+  Board.prototype.build = function () {
+    var self = this;
+    this.title = el("h2", { "class": "bcrt-title" });
+    this.status = el("div", { "class": "bcrt-status" });
+    this.raceBar = el("div", { "class": "bcrt-races", role: "tablist" });
+    this.viewBar = el("div", { "class": "bcrt-views", role: "tablist" });
+    [["overall", "Overall"], ["male", "Overall Male"], ["female", "Overall Female"], ["agegroup", "Age Groups"]].forEach(function (v) {
+      var b = el("button", { type: "button", "data-view": v[0] }, v[1]);
+      b.addEventListener("click", function () { self.view = v[0]; self.load(); });
+      self.viewBar.appendChild(b);
+    });
+    var find = el("input", { type: "search", placeholder: "Find name or bib", "class": "bcrt-find", "aria-label": "Find name or bib" });
+    find.addEventListener("input", function () { self.search = find.value.toLowerCase(); self.render(); });
+    this.table = el("div", { "class": "bcrt-table", "aria-live": "polite" });
+    [this.title, this.status, this.raceBar, this.viewBar, find, this.table].forEach(function (n) { self.root.appendChild(n); });
+  };
+
+  Board.prototype.load = function () {
+    var self = this;
+    clearTimeout(this.timer);
+    var url = this.api + "Results/Leaderboard?eventId=" + encodeURIComponent(this.eventId) + "&view=" + this.view +
+      (this.race ? "&race=" + encodeURIComponent(this.race) : "");
+    fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        self.data = data;
+        self.refresh = Math.max(5, data.RefreshSeconds || 30);
+        if (!self.race && data.Races && data.Races.length) { self.race = data.Races[0]; return self.load(); }
+        self.render();
+        self.status.textContent = "Updated " + new Date().toLocaleTimeString() +
+          (data.LastDataUtc ? " · last timing data " + new Date(data.LastDataUtc).toLocaleTimeString() : "") +
+          " · refreshes every " + self.refresh + "s";
+        self.status.className = "bcrt-status";
+      })
+      .catch(function () {
+        self.status.textContent = "Can't reach results right now. Retrying…";
+        self.status.className = "bcrt-status bcrt-error";
+      })
+      .then(function () { self.timer = setTimeout(function () { self.load(); }, self.refresh * 1000); });
+  };
+
+  Board.prototype.render = function () {
+    var self = this, d = this.data;
+    if (!d) return;
+    this.title.textContent = d.Event;
+
+    this.raceBar.innerHTML = "";
+    (d.Races || []).forEach(function (r) {
+      var b = el("button", { type: "button", "aria-selected": r === self.race ? "true" : "false" }, r);
+      b.addEventListener("click", function () { self.race = r; self.load(); });
+      self.raceBar.appendChild(b);
+    });
+    Array.prototype.forEach.call(this.viewBar.children, function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-view") === self.view ? "true" : "false");
+    });
+
+    var rows = (d.Results || []).filter(function (x) {
+      return !self.search || String(x.Bib) === self.search || (x.Name || "").toLowerCase().indexOf(self.search) >= 0;
+    });
+
+    this.table.innerHTML = "";
+    if (!rows.length) { this.table.appendChild(el("p", { "class": "bcrt-empty" }, "No finishers yet.")); return; }
+
+    var placeKey = this.view === "male" || this.view === "female" ? "GenderPlace" : this.view === "agegroup" ? "AgeGroupPlace" : "OverallPlace";
+    var showChip = rows.some(function (x) { return x.ChipTime && x.ChipTime !== x.GunTime; });
+
+    if (this.view === "agegroup") {
+      var groups = [], byKey = {};
+      rows.forEach(function (x) {
+        var k = (x.Gender === "F" ? "Female " : "Male ") + x.AgeGroup;
+        if (!byKey[k]) { byKey[k] = []; groups.push(k); }
+        byKey[k].push(x);
+      });
+      groups.forEach(function (k) {
+        var label = k.replace(/^(Male|Female) (Male|Female) /, "$2 ");
+        self.table.appendChild(el("h3", { "class": "bcrt-group" }, label));
+        self.table.appendChild(self.grid(byKey[k], placeKey, showChip));
+      });
+    } else {
+      this.table.appendChild(this.grid(rows, placeKey, showChip));
+    }
+  };
+
+  Board.prototype.grid = function (rows, placeKey, showChip) {
+    var t = el("table"), head = el("tr");
+    var cols = [["Place", placeKey], ["Bib", "Bib"], ["Name", "Name"], ["Age", "Age"], ["Sex", "Gender"], ["From", null]];
+    if (placeKey !== "OverallPlace") cols.push(["Overall", "OverallPlace"]);
+    cols.push(["Gun Time", "GunTime"]);
+    if (showChip) cols.push(["Chip Time", "ChipTime"]);
+    cols.forEach(function (c) { head.appendChild(el("th", { scope: "col" }, c[0])); });
+    var thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
+    var body = el("tbody");
+    rows.forEach(function (x) {
+      var tr = el("tr");
+      cols.forEach(function (c) {
+        var v = c[1] ? x[c[1]] : [x.City, x.State].filter(Boolean).join(", ");
+        tr.appendChild(el("td", c[1] === "GunTime" || c[1] === "ChipTime" ? { "class": "bcrt-time" } : null, v === null || v === undefined ? "" : v));
+      });
+      body.appendChild(tr);
+    });
+    t.appendChild(body);
+    return t;
+  };
+
+  function init() {
+    Array.prototype.forEach.call(document.querySelectorAll(".bcrt-board[data-event]"), function (root) {
+      if (!root.getAttribute("data-started")) { root.setAttribute("data-started", "1"); new Board(root); }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

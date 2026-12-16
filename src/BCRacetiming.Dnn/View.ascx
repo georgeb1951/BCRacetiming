@@ -1,5 +1,5 @@
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="View.ascx.cs" Inherits="BCRacetiming.Dnn.View" %>
-<%-- Phase one step 2: event admin + upload monitor. The public leaderboard UI arrives in step 3. --%>
+<%-- Admins see event management above the leaderboard; everyone sees the leaderboard (js/leaderboard.js). --%>
 <div class="bcrt">
   <asp:Panel ID="pnlAdmin" runat="server" Visible="false" CssClass="bcrt-admin">
     <h3>Race events</h3>
@@ -9,11 +9,12 @@
         <asp:BoundField DataField="EventId" HeaderText="Id" />
         <asp:BoundField DataField="Name" HeaderText="Event" />
         <asp:BoundField DataField="EventDate" HeaderText="Date" DataFormatString="{0:yyyy-MM-dd}" />
-        <asp:CheckBoxField DataField="IsLive" HeaderText="Live" />
+        <asp:CheckBoxField DataField="IsLive" HeaderText="Published" />
         <asp:BoundField DataField="RefreshSeconds" HeaderText="Refresh (s)" />
         <asp:BoundField DataField="RankBy" HeaderText="Rank by" />
         <asp:BoundField DataField="LastDataUtc" HeaderText="Last data (UTC)" />
         <asp:ButtonField CommandName="Select" Text="Manage" />
+        <asp:ButtonField CommandName="Show" Text="Show on this page" />
       </Columns>
     </asp:GridView>
 
@@ -25,7 +26,7 @@
       <p><label>Location <asp:TextBox ID="txtLocation" runat="server" MaxLength="200" /></label></p>
       <p><label>Refresh every <asp:TextBox ID="txtRefresh" runat="server" TextMode="Number" Width="60" /> seconds</label></p>
       <p><label>Rank by <asp:DropDownList ID="ddlRankBy" runat="server"><asp:ListItem>Gun</asp:ListItem><asp:ListItem>Chip</asp:ListItem></asp:DropDownList></label></p>
-      <p><label><asp:CheckBox ID="chkLive" runat="server" /> Live (show on the leaderboard)</label></p>
+      <p><label><asp:CheckBox ID="chkLive" runat="server" /> Published (visible to the public; admins always see it)</label></p>
       <asp:Panel ID="pnlUploader" runat="server">
         <p><strong>Uploader settings for the laptops</strong><br />
           Site URL: <code><asp:Literal ID="litSiteUrl" runat="server" /></code><br />
@@ -43,6 +44,6 @@
   </asp:Panel>
 
   <asp:Panel ID="pnlPublic" runat="server">
-    <p>Live results will appear here.</p>
+    <asp:Literal ID="litBoard" runat="server" />
   </asp:Panel>
 </div>

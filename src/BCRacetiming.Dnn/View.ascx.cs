@@ -4,6 +4,8 @@ using System.Web.UI.WebControls;
 using BCRacetiming.Dnn.Components;
 using BCRacetiming.Dnn.Data;
 using DotNetNuke.Entities.Modules;
+using DotNetNuke.Web.Client.ClientResourceManagement;
+using System.Linq;
 
 namespace BCRacetiming.Dnn
 {
@@ -11,7 +13,7 @@ namespace BCRacetiming.Dnn
     {
         protected Panel pnlAdmin, pnlEdit, pnlUploader, pnlPublic;
         protected GridView gvEvents, gvUploads;
-        protected Literal litEditTitle, litSiteUrl, litEventId, litUploadKey;
+        protected Literal litBoard, litEditTitle, litSiteUrl, litEventId, litUploadKey;
         protected HiddenField hidEventId;
         protected TextBox txtName, txtDate, txtLocation, txtRefresh;
         protected DropDownList ddlRankBy;
@@ -26,6 +28,31 @@ namespace BCRacetiming.Dnn
             base.OnLoad(e);
             pnlAdmin.Visible = IsEditable;
             if (IsEditable && !IsPostBack) BindEvents();
+            BindBoard();
+        }
+
+        /// <summary>Module setting "EventId" picks the event; without it, the newest published event is shown.</summary>
+        private int? BoardEventId()
+        {
+            int id;
+            var setting = Settings["EventId"] as string;
+            if (int.TryParse(setting, out id) && id > 0) return id;
+            var latest = _repo.GetEvents(PortalId).FirstOrDefault(e => e.IsLive);
+            return latest == null ? (int?)null : latest.EventId;
+        }
+
+        private void BindBoard()
+        {
+            var id = BoardEventId();
+            if (!id.HasValue)
+            {
+                litBoard.Text = "<p>No results are published yet.</p>";
+                return;
+            }
+            ClientResourceManager.RegisterScript(Page, ControlPath + "js/leaderboard.js");
+            var api = DotNetNuke.Common.Globals.ApplicationPath + "/DesktopModules/BCRacetiming/API/";
+            litBoard.Text = string.Format(CultureInfo.InvariantCulture,
+                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\"></div>", id.Value, Server.HtmlEncode(api));
         }
 
         private void BindEvents()
@@ -36,9 +63,16 @@ namespace BCRacetiming.Dnn
 
         protected void gvEvents_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (e.CommandName != "Select") return;
             int row = Convert.ToInt32(e.CommandArgument, CultureInfo.InvariantCulture);
-            ShowEvent((int)gvEvents.DataKeys[row].Value);
+            int eventId = (int)gvEvents.DataKeys[row].Value;
+            if (e.CommandName == "Select") ShowEvent(eventId);
+            else if (e.CommandName == "Show")
+            {
+                new ModuleController().UpdateModuleSetting(ModuleId, "EventId", eventId.ToString(CultureInfo.InvariantCulture));
+                Settings["EventId"] = eventId.ToString(CultureInfo.InvariantCulture);
+                BindBoard();
+                lblMessage.Text = "This page now shows event " + eventId + ".";
+            }
         }
 
         private void ShowEvent(int eventId)

@@ -1,0 +1,22 @@
+/* BC Race Timing leaderboard. DNN loads module.css from the module folder automatically. */
+.bcrt-board { font-variant-numeric: tabular-nums; }
+.bcrt-title { margin: 0 0 .25em; }
+.bcrt-status { font-size: .85em; color: #555; margin-bottom: .75em; }
+.bcrt-status.bcrt-error { color: #a40000; }
+.bcrt-races, .bcrt-views { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .5em; }
+.bcrt-races button, .bcrt-views button {
+  border: 1px solid #1d3f8f; background: #fff; color: #1d3f8f; padding: .35em .8em; border-radius: 4px; cursor: pointer;
+}
+.bcrt-races button[aria-selected="true"], .bcrt-views button[aria-selected="true"] { background: #1d3f8f; color: #fff; }
+.bcrt-find { margin: .25em 0 .75em; padding: .35em .5em; width: 100%; max-width: 280px; }
+.bcrt-table table { width: 100%; border-collapse: collapse; }
+.bcrt-table th, .bcrt-table td { padding: .35em .5em; border-bottom: 1px solid #e3e6ee; text-align: left; }
+.bcrt-table th { background: #f2f4f9; position: sticky; top: 0; }
+.bcrt-table tbody tr:nth-child(even) { background: #fafbfd; }
+.bcrt-time { white-space: nowrap; }
+.bcrt-group { margin: 1.25em 0 .4em; font-size: 1.1em; }
+.bcrt-empty { color: #666; }
+@media (max-width: 640px) {
+  .bcrt-table th:nth-child(4), .bcrt-table td:nth-child(4),
+  .bcrt-table th:nth-child(6), .bcrt-table td:nth-child(6) { display: none; }
+}

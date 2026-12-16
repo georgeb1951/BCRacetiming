@@ -28,6 +28,14 @@ Jaguar's file format and the rules agreed so far are in [docs/jaguar-v7-format.m
 1. In Visual Studio, build in Release, or run `src/BCRacetiming.Dnn/package.ps1` to produce `dist/BCRacetiming_01.00.00_Install.zip`.
 2. DNN: Settings > Extensions > Install Extension, upload the zip.
 3. Add the "BC Race Timing" module to a page. As an admin you'll see **Add event**; save one to get its upload key.
+4. Tick **Published** when results should be public, and click **Show on this page** to pin the event to that module
+   (otherwise the module shows the newest published event).
+
+## The leaderboard
+
+Everyone sees race buttons (one per Jaguar division), then Overall, Overall Male, Overall Female and Age Groups,
+plus a name/bib search. It refreshes every *Refresh seconds* set on the event, shows chip time only when it differs
+from gun time, and keeps working (with a "retrying" note) if the connection drops. Times show to tenths.
 
 ## Set up a timing laptop
 

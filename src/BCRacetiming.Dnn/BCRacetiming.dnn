@@ -10,7 +10,7 @@
         <email></email>
       </owner>
       <license>Private. All rights reserved.</license>
-      <releaseNotes>Phase one: Jaguar upload, parsing, merging by bib, results API, event admin.</releaseNotes>
+      <releaseNotes>Phase one: Jaguar upload, parsing, merging by bib, live leaderboard (overall, male, female, age groups), event admin.</releaseNotes>
       <dependencies>
         <dependency type="CoreVersion">10.0.0</dependency>
       </dependencies>
@@ -64,6 +64,8 @@
           <files>
             <basePath>DesktopModules\BCRacetiming</basePath>
             <file><name>View.ascx</name></file>
+            <file><name>module.css</name></file>
+            <file><path>js</path><name>leaderboard.js</name></file>
           </files>
         </component>
       </components>

@@ -80,6 +80,17 @@ namespace BCRacetiming.Core.Jaguar
             return string.Format("{0:00}:{1:00}:{2:00}.{3:000}", (int)t.TotalHours, t.Minutes, t.Seconds, t.Milliseconds);
         }
 
+        /// <summary>Results display: tenths, truncated, no leading zero hours (21:20.7, 1:05:22.4).</summary>
+        public static string Display(TimeSpan? value)
+        {
+            if (!value.HasValue) return "";
+            var t = value.Value;
+            int tenths = t.Milliseconds / 100;
+            return t.TotalHours >= 1
+                ? string.Format("{0}:{1:00}:{2:00}.{3}", (int)t.TotalHours, t.Minutes, t.Seconds, tenths)
+                : string.Format("{0}:{1:00}.{2}", t.Minutes, t.Seconds, tenths);
+        }
+
         /// <summary>Difference between two times of day, allowing a race to cross midnight.</summary>
         public static TimeSpan? Elapsed(TimeSpan? start, TimeSpan? finish)
         {

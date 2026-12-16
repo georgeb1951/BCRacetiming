@@ -11,7 +11,9 @@ Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path "$stage\bin", "$stage\Providers\DataProviders\SqlDataProvider", $dist | Out-Null
 Copy-Item "$out\BCRacetiming.Dnn.dll", "$out\BCRacetiming.Core.dll" "$stage\bin"
 Copy-Item "$here\Providers\DataProviders\SqlDataProvider\*.SqlDataProvider" "$stage\Providers\DataProviders\SqlDataProvider"
-Copy-Item "$here\View.ascx", "$here\BCRacetiming.dnn" $stage
+New-Item -ItemType Directory -Force -Path "$stage\js" | Out-Null
+Copy-Item "$here\View.ascx", "$here\module.css", "$here\BCRacetiming.dnn" $stage
+Copy-Item "$here\js\leaderboard.js" "$stage\js"
 $zip = Join-Path $dist "BCRacetiming_01.00.00_Install.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path "$stage\*" -DestinationPath $zip

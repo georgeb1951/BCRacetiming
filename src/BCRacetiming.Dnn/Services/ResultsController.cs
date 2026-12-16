@@ -22,7 +22,7 @@ namespace BCRacetiming.Dnn.Services
         public HttpResponseMessage Leaderboard(int eventId, string race = null, string view = "overall")
         {
             var ev = new RaceRepository().GetEvent(eventId);
-            if (ev == null || ev.PortalId != PortalSettings.PortalId)
+            if (ev == null || ev.PortalId != PortalSettings.PortalId || (!ev.IsLive && !UserInfo.IsInRole(PortalSettings.AdministratorRoleName) && !UserInfo.IsSuperUser))
                 return Request.CreateResponse(HttpStatusCode.NotFound);
 
             var basis = string.Equals(ev.RankBy, "Chip", StringComparison.OrdinalIgnoreCase) ? TimeBasis.Chip : TimeBasis.Gun;
@@ -36,7 +36,7 @@ namespace BCRacetiming.Dnn.Services
                 case "female": rows = rows.Where(x => x.Racer.Gender == "F").OrderBy(x => x.GenderPlace); break;
                 case "agegroup":
                     rows = rows.Where(x => x.AgeGroupPlace.HasValue)
-                               .OrderBy(x => x.Racer.Gender).ThenBy(x => x.Racer.Age).ThenBy(x => x.AgeGroup).ThenBy(x => x.AgeGroupPlace);
+                               .OrderBy(x => x.Racer.Gender).ThenBy(x => x.AgeGroupNo).ThenBy(x => x.AgeGroupPlace);
                     break;
                 default: rows = rows.OrderBy(x => x.OverallPlace); break;
             }
@@ -46,7 +46,7 @@ namespace BCRacetiming.Dnn.Services
                 Event = ev.Name,
                 ev.RefreshSeconds,
                 RankBy = basis.ToString(),
-                LastDataUtc = ev.LastDataUtc,
+                LastDataUtc = ev.LastDataUtc.HasValue ? DateTime.SpecifyKind(ev.LastDataUtc.Value, DateTimeKind.Utc).ToString("o") : null,
                 Races = races,
                 Results = rows.Select(x => new
                 {
@@ -62,8 +62,8 @@ namespace BCRacetiming.Dnn.Services
                     x.GenderPlace,
                     x.AgeGroup,
                     x.AgeGroupPlace,
-                    GunTime = JaguarTime.Format(x.GunTime),
-                    ChipTime = JaguarTime.Format(x.ChipTime),
+                    GunTime = JaguarTime.Display(x.GunTime),
+                    ChipTime = JaguarTime.Display(x.ChipTime),
                 }),
             });
         }

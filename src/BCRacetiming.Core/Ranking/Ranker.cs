@@ -16,6 +16,7 @@ namespace BCRacetiming.Core.Ranking
         public int OverallPlace { get; set; }
         public int GenderPlace { get; set; }
         public string AgeGroup { get; set; }
+        public int? AgeGroupNo { get; set; }
         public int? AgeGroupPlace { get; set; }
         /// <summary>True when the racer was left out of age-group awards as a top overall finisher.</summary>
         public bool ExcludedFromAgeGroup { get; set; }
@@ -84,7 +85,7 @@ namespace BCRacetiming.Core.Ranking
                 foreach (var x in race)
                 {
                     var ag = FindAgeGroup(settings, set, x.Racer);
-                    if (ag != null) x.AgeGroup = ag.Label;
+                    if (ag != null) { x.AgeGroup = ag.Label; x.AgeGroupNo = ag.GroupNo; }
                     if (setSettings != null)
                     {
                         int exclude = x.Racer.Gender == "F" ? setSettings.FemaleTopExclude : setSettings.MaleTopExclude;
