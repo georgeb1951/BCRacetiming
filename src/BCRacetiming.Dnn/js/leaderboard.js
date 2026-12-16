@@ -14,7 +14,8 @@
     this.api = root.getAttribute("data-api");
     this.eventId = root.getAttribute("data-event");
     this.view = "overall";
-    this.race = null;
+    this.pinnedRace = root.getAttribute("data-race") || null;   // module pinned to one race
+    this.race = this.pinnedRace;
     this.refresh = 30;
     this.timer = null;
     this.search = "";
@@ -66,9 +67,10 @@
   Board.prototype.render = function () {
     var self = this, d = this.data;
     if (!d) return;
-    this.title.textContent = d.Event;
+    this.title.textContent = this.pinnedRace ? d.Event + " \u00b7 " + this.pinnedRace : d.Event;
 
     this.raceBar.innerHTML = "";
+    this.raceBar.style.display = this.pinnedRace ? "none" : "";
     (d.Races || []).forEach(function (r) {
       var b = el("button", { type: "button", "aria-selected": r === self.race ? "true" : "false" }, r);
       b.addEventListener("click", function () { self.race = r; self.load(); });

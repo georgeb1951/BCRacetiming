@@ -39,6 +39,9 @@
       <asp:Button ID="btnSave" runat="server" Text="Save" OnClick="btnSave_Click" />
       <asp:Button ID="btnCancel" runat="server" Text="Close" OnClick="btnCancel_Click" CausesValidation="false" />
     </asp:Panel>
+    <p><label>Race shown on this page
+      <asp:DropDownList ID="ddlRace" runat="server" /></label>
+      <asp:Button ID="btnRace" runat="server" Text="Save" OnClick="btnRace_Click" CausesValidation="false" /></p>
     <p><asp:Button ID="btnNew" runat="server" Text="Add event" OnClick="btnNew_Click" CausesValidation="false" /></p>
     <asp:Label ID="lblMessage" runat="server" EnableViewState="false" />
   </asp:Panel>

@@ -16,9 +16,9 @@ namespace BCRacetiming.Dnn
         protected Literal litBoard, litEditTitle, litSiteUrl, litEventId, litUploadKey;
         protected HiddenField hidEventId;
         protected TextBox txtName, txtDate, txtLocation, txtRefresh;
-        protected DropDownList ddlRankBy;
+        protected DropDownList ddlRankBy, ddlRace;
         protected CheckBox chkLive;
-        protected Button btnRebuild, btnSave, btnCancel, btnNew;
+        protected Button btnRace, btnRebuild, btnSave, btnCancel, btnNew;
         protected Label lblMessage;
 
         private readonly RaceRepository _repo = new RaceRepository();
@@ -27,7 +27,7 @@ namespace BCRacetiming.Dnn
         {
             base.OnLoad(e);
             pnlAdmin.Visible = IsEditable;
-            if (IsEditable && !IsPostBack) BindEvents();
+            if (IsEditable && !IsPostBack) { BindEvents(); BindRaces(); }
             BindBoard();
         }
 
@@ -41,6 +41,34 @@ namespace BCRacetiming.Dnn
             return latest == null ? (int?)null : latest.EventId;
         }
 
+        /// <summary>Module setting "Race": one Jaguar division (e.g. 5K) pinned to this module; blank shows all races as tabs.</summary>
+        private string BoardRace()
+        {
+            var race = Settings["Race"] as string;
+            return string.IsNullOrWhiteSpace(race) ? null : race;
+        }
+
+        private void BindRaces()
+        {
+            ddlRace.Items.Clear();
+            ddlRace.Items.Add(new ListItem("All races (tabs)", ""));
+            var id = BoardEventId();
+            if (id.HasValue)
+                foreach (var d in _repo.GetSettings(id.Value).Divisions.Where(d => !d.IsStatusDivision).OrderBy(d => d.Number))
+                    ddlRace.Items.Add(new ListItem(d.Name, d.Name));
+            var current = BoardRace();
+            if (current != null && ddlRace.Items.FindByValue(current) == null) ddlRace.Items.Add(new ListItem(current, current));
+            ddlRace.SelectedValue = current ?? "";
+        }
+
+        protected void btnRace_Click(object sender, EventArgs e)
+        {
+            new ModuleController().UpdateModuleSetting(ModuleId, "Race", ddlRace.SelectedValue);
+            Settings["Race"] = ddlRace.SelectedValue;
+            BindBoard();
+            lblMessage.Text = string.IsNullOrEmpty(ddlRace.SelectedValue) ? "This page shows all races." : "This page shows " + Server.HtmlEncode(ddlRace.SelectedValue) + " only.";
+        }
+
         private void BindBoard()
         {
             var id = BoardEventId();
@@ -52,7 +80,7 @@ namespace BCRacetiming.Dnn
             ClientResourceManager.RegisterScript(Page, ControlPath + "js/leaderboard.js");
             var api = DotNetNuke.Common.Globals.ApplicationPath + "/DesktopModules/BCRacetiming/API/";
             litBoard.Text = string.Format(CultureInfo.InvariantCulture,
-                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\"></div>", id.Value, Server.HtmlEncode(api));
+                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\"></div>", id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""));
         }
 
         private void BindEvents()
@@ -71,6 +99,7 @@ namespace BCRacetiming.Dnn
                 new ModuleController().UpdateModuleSetting(ModuleId, "EventId", eventId.ToString(CultureInfo.InvariantCulture));
                 Settings["EventId"] = eventId.ToString(CultureInfo.InvariantCulture);
                 BindBoard();
+                BindRaces();
                 lblMessage.Text = "This page now shows event " + eventId + ".";
             }
         }

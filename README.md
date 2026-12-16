@@ -29,7 +29,7 @@ Jaguar's file format and the rules agreed so far are in [docs/jaguar-v7-format.m
 2. DNN: Settings > Extensions > Install Extension, upload the zip.
 3. Add the "BC Race Timing" module to a page. As an admin you'll see **Add event**; save one to get its upload key.
 4. Tick **Published** when results should be public, and click **Show on this page** to pin the event to that module
-   (otherwise the module shows the newest published event).
+   (otherwise the module shows the newest published event). Pick a **Race shown on this page** to give each race its own page, e.g. one module each for the 5K, 10K and half.
 
 ## The leaderboard
 
