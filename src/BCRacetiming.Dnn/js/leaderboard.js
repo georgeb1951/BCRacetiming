@@ -31,11 +31,11 @@
     this.raceBar = el("div", { "class": "bcrt-races", role: "tablist" });
     this.viewBar = el("div", { "class": "bcrt-views", role: "tablist" });
     [["overall", "Overall"], ["male", "Overall Male"], ["female", "Overall Female"], ["agegroup", "Age Groups"]].forEach(function (v) {
-      var b = el("button", { type: "button", "data-view": v[0] }, v[1]);
+      var b = el("button", { type: "button", "data-view": v[0], "class": "btn btn-sm btn-outline-primary" }, v[1]);
       b.addEventListener("click", function () { self.view = v[0]; self.load(); });
       self.viewBar.appendChild(b);
     });
-    var find = el("input", { type: "search", placeholder: "Find name or bib", "class": "bcrt-find", "aria-label": "Find name or bib" });
+    var find = el("input", { type: "search", placeholder: "Find name or bib", "class": "bcrt-find form-control form-control-sm", "aria-label": "Find name or bib" });
     find.addEventListener("input", function () { self.search = find.value.toLowerCase(); self.render(); });
     this.table = el("div", { "class": "bcrt-table", "aria-live": "polite" });
     [this.title, this.status, this.raceBar, this.viewBar, find, this.table].forEach(function (n) { self.root.appendChild(n); });
@@ -56,7 +56,7 @@
         self.status.textContent = "Updated " + new Date().toLocaleTimeString() +
           (data.LastDataUtc ? " · last timing data " + new Date(data.LastDataUtc).toLocaleTimeString() : "") +
           " · refreshes every " + self.refresh + "s";
-        self.status.className = "bcrt-status";
+        self.status.className = "bcrt-status text-muted";
       })
       .catch(function () {
         self.status.textContent = "Can't reach results right now. Retrying…";
@@ -73,12 +73,14 @@
     this.raceBar.innerHTML = "";
     this.raceBar.style.display = this.pinnedRace ? "none" : "";
     (d.Races || []).forEach(function (r) {
-      var b = el("button", { type: "button", "aria-selected": r === self.race ? "true" : "false" }, r);
+      var b = el("button", { type: "button", "class": "btn btn-sm " + (r === self.race ? "btn-primary" : "btn-outline-primary"), "aria-selected": r === self.race ? "true" : "false" }, r);
       b.addEventListener("click", function () { self.race = r; self.load(); });
       self.raceBar.appendChild(b);
     });
     Array.prototype.forEach.call(this.viewBar.children, function (b) {
-      b.setAttribute("aria-selected", b.getAttribute("data-view") === self.view ? "true" : "false");
+      var on = b.getAttribute("data-view") === self.view;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.className = "btn btn-sm " + (on ? "btn-primary" : "btn-outline-primary");
     });
 
     var rows = (d.Results || []).filter(function (x) {
@@ -109,7 +111,7 @@
   };
 
   Board.prototype.grid = function (rows, placeKey, showChip) {
-    var t = el("table"), head = el("tr");
+    var t = el("table", { "class": "table table-striped table-sm" }), head = el("tr");
     var cols = [["Place", placeKey], ["Bib", "Bib"], ["Name", "Name"], ["Age", "Age"], ["Sex", "Gender"], ["From", null]];
     if (placeKey !== "OverallPlace") cols.push(["Overall", "OverallPlace"]);
     cols.push(["Gun Time", "GunTime"]);

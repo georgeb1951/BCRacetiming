@@ -1,29 +1,32 @@
-/* BC Race Timing leaderboard. DNN loads module.css from the module folder automatically. */
+/* BC Race Timing. DNN loads module.css from the module folder automatically.
+   Colors, fonts and table/button looks come from the site theme (Bootstrap classes:
+   btn, btn-primary, table, form-control). This file only does layout, so it works with
+   non-Bootstrap themes too. Override any of it in the theme's skin.css if needed. */
 .bcrt-board { font-variant-numeric: tabular-nums; }
 .bcrt-title { margin: 0 0 .25em; }
-.bcrt-status { font-size: .85em; color: #555; margin-bottom: .75em; }
-.bcrt-status.bcrt-error { color: #a40000; }
+.bcrt-status { font-size: .85em; opacity: .75; margin-bottom: .75em; }
+.bcrt-status.bcrt-error { opacity: 1; font-weight: bold; }
 .bcrt-races, .bcrt-views { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .5em; }
-.bcrt-races button, .bcrt-views button {
-  border: 1px solid #1d3f8f; background: #fff; color: #1d3f8f; padding: .35em .8em; border-radius: 4px; cursor: pointer;
-}
-.bcrt-races button[aria-selected="true"], .bcrt-views button[aria-selected="true"] { background: #1d3f8f; color: #fff; }
-.bcrt-find { margin: .25em 0 .75em; padding: .35em .5em; width: 100%; max-width: 280px; }
+.bcrt-races button, .bcrt-views button { cursor: pointer; }
+.bcrt-races button[aria-selected="true"], .bcrt-views button[aria-selected="true"] { font-weight: bold; }
+.bcrt-find { margin: .25em 0 .75em; width: 100%; max-width: 280px; }
 .bcrt-table table { width: 100%; border-collapse: collapse; }
-.bcrt-table th, .bcrt-table td { padding: .35em .5em; border-bottom: 1px solid #e3e6ee; text-align: left; }
-.bcrt-table th { background: #f2f4f9; position: sticky; top: 0; }
-.bcrt-table tbody tr:nth-child(even) { background: #fafbfd; }
+.bcrt-table th, .bcrt-table td { padding: .35em .5em; text-align: left; }
+.bcrt-table th { position: sticky; top: 0; background: inherit; }
 .bcrt-time { white-space: nowrap; }
 .bcrt-group { margin: 1.25em 0 .4em; font-size: 1.1em; }
-.bcrt-empty { color: #666; }
+.bcrt-empty { opacity: .75; }
 @media (max-width: 640px) {
   .bcrt-table th:nth-child(4), .bcrt-table td:nth-child(4),
   .bcrt-table th:nth-child(6), .bcrt-table td:nth-child(6) { display: none; }
 }
 
 /* Admin screen */
-.bcrt-admin { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 2px solid #e3e6ee; }
-.bcrt-grid { border-collapse: collapse; margin: .5em 0 1em; }
-.bcrt-grid th, .bcrt-grid td { padding: .3em .7em; border: 1px solid #d9dde7; text-align: left; }
-.bcrt-grid th { background: #f2f4f9; }
+.bcrt-admin { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 1px solid rgba(0,0,0,.15); }
+.bcrt-admin .bcrt-grid th, .bcrt-admin .bcrt-grid td { padding: .3em .7em; }
 .bcrt-admin input[type=submit] { margin-right: .3em; }
+.bcrt-admin .form-control { display: inline-block; width: auto; }
+.bcrt-help { margin: 1em 0; padding: 1em 1.25em; border: 1px solid rgba(0,0,0,.15); border-radius: 4px; }
+.bcrt-help h4 { margin-top: 1em; }
+.bcrt-help h4:first-child { margin-top: 0; }
+.bcrt-help code { white-space: nowrap; }
