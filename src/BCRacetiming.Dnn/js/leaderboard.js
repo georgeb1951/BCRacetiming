@@ -16,6 +16,7 @@
     this.view = "overall";
     this.pinnedRace = root.getAttribute("data-race") || null;   // module pinned to one race
     this.race = this.pinnedRace;
+    this.pageRefresh = parseInt(root.getAttribute("data-refresh"), 10) || 0;   // per-page override
     this.refresh = 30;
     this.timer = null;
     this.search = "";
@@ -49,7 +50,7 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
         self.data = data;
-        self.refresh = Math.max(5, data.RefreshSeconds || 30);
+        self.refresh = Math.max(5, self.pageRefresh || data.RefreshSeconds || 30);
         if (!self.race && data.Races && data.Races.length) { self.race = data.Races[0]; return self.load(); }
         self.render();
         self.status.textContent = "Updated " + new Date().toLocaleTimeString() +

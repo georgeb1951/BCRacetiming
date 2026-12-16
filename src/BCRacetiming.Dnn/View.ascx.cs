@@ -15,7 +15,7 @@ namespace BCRacetiming.Dnn
         protected GridView gvEvents, gvUploads;
         protected Literal litBoard, litEditTitle, litSiteUrl, litEventId, litUploadKey;
         protected HiddenField hidEventId;
-        protected TextBox txtName, txtDate, txtLocation, txtRefresh;
+        protected TextBox txtPageRefresh, txtName, txtDate, txtLocation, txtRefresh;
         protected DropDownList ddlRankBy, ddlRace;
         protected CheckBox chkLive;
         protected Button btnRace, btnRebuild, btnSave, btnCancel, btnNew;
@@ -59,12 +59,27 @@ namespace BCRacetiming.Dnn
             var current = BoardRace();
             if (current != null && ddlRace.Items.FindByValue(current) == null) ddlRace.Items.Add(new ListItem(current, current));
             ddlRace.SelectedValue = current ?? "";
+            var pr = PageRefresh();
+            txtPageRefresh.Text = pr.HasValue ? pr.Value.ToString(CultureInfo.InvariantCulture) : "";
+        }
+
+        /// <summary>Module setting "RefreshSeconds": overrides the event's refresh for this page only.</summary>
+        private int? PageRefresh()
+        {
+            int n;
+            return int.TryParse(Settings["RefreshSeconds"] as string, out n) && n >= 5 ? n : (int?)null;
         }
 
         protected void btnRace_Click(object sender, EventArgs e)
         {
-            new ModuleController().UpdateModuleSetting(ModuleId, "Race", ddlRace.SelectedValue);
+            var mc = new ModuleController();
+            mc.UpdateModuleSetting(ModuleId, "Race", ddlRace.SelectedValue);
             Settings["Race"] = ddlRace.SelectedValue;
+            int n;
+            var refresh = int.TryParse(txtPageRefresh.Text, out n) ? Math.Max(5, n).ToString(CultureInfo.InvariantCulture) : "";
+            mc.UpdateModuleSetting(ModuleId, "RefreshSeconds", refresh);
+            Settings["RefreshSeconds"] = refresh;
+            txtPageRefresh.Text = refresh;
             BindBoard();
             lblMessage.Text = string.IsNullOrEmpty(ddlRace.SelectedValue) ? "This page shows all races." : "This page shows " + Server.HtmlEncode(ddlRace.SelectedValue) + " only.";
         }
@@ -80,7 +95,7 @@ namespace BCRacetiming.Dnn
             ClientResourceManager.RegisterScript(Page, ControlPath + "js/leaderboard.js");
             var api = DotNetNuke.Common.Globals.ApplicationPath + "/DesktopModules/BCRacetiming/API/";
             litBoard.Text = string.Format(CultureInfo.InvariantCulture,
-                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\"></div>", id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""));
+                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\" data-refresh=\"{3}\"></div>", id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""), PageRefresh());
         }
 
         private void BindEvents()

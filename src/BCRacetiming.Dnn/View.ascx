@@ -41,6 +41,7 @@
     </asp:Panel>
     <p><label>Race shown on this page
       <asp:DropDownList ID="ddlRace" runat="server" /></label>
+      <label>Refresh this page every <asp:TextBox ID="txtPageRefresh" runat="server" TextMode="Number" Width="60" /> seconds (blank = event setting)</label>
       <asp:Button ID="btnRace" runat="server" Text="Save" OnClick="btnRace_Click" CausesValidation="false" /></p>
     <p><asp:Button ID="btnNew" runat="server" Text="Add event" OnClick="btnNew_Click" CausesValidation="false" /></p>
     <asp:Label ID="lblMessage" runat="server" EnableViewState="false" />
