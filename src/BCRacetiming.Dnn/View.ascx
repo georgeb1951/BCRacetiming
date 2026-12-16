@@ -17,7 +17,9 @@
       <ul>
         <li>On each page with this module, click <em>Show on this page</em> next to the event. Without it, the page shows the newest published event.</li>
         <li><em>Race shown on this page</em> limits the page to one race (Jaguar division), e.g. one page each for 5K, 10K and Half. "All races" shows race buttons.</li>
-        <li><em>Refresh this page every</em> overrides the event refresh for this page only. Leave blank to use the event setting.</li>
+        <li><em>Reports shown</em> picks which reports this page offers (Overall, Overall Male, Overall Female, Age Groups).</li>
+        <li><em>Rotate reports every</em> N seconds switches to the next report automatically, e.g. for a TV at the finish. With "All races" it then moves on to the next race. A visitor clicking or searching pauses rotation for 2 minutes.</li>
+        <li><em>Refresh data every</em> overrides the event refresh for this page only. Leave blank to use the event setting.</li>
       </ul>
       <h4>Set up each timing laptop</h4>
       <ol>
@@ -97,10 +99,23 @@
       <asp:Button ID="btnSave" runat="server" CausesValidation="false" Text="Save" CssClass="btn btn-primary" OnClick="btnSave_Click" />
       <asp:Button ID="btnCancel" runat="server" CssClass="btn btn-secondary" Text="Close" OnClick="btnCancel_Click" CausesValidation="false" />
     </asp:Panel>
-    <p><label>Race shown on this page
-      <asp:DropDownList ID="ddlRace" runat="server" CssClass="form-control" /></label>
-      <label>Refresh this page every <asp:TextBox ID="txtPageRefresh" runat="server" CssClass="form-control" TextMode="Number" Width="60" /> seconds (blank = event setting)</label>
-      <asp:Button ID="btnRace" runat="server" CssClass="btn btn-secondary" Text="Save" OnClick="btnRace_Click" CausesValidation="false" /></p>
+    <fieldset class="bcrt-page">
+      <legend>This page's leaderboard</legend>
+      <p><label>Race shown
+        <asp:DropDownList ID="ddlRace" runat="server" CssClass="form-control" /></label></p>
+      <p>Reports shown
+        <asp:CheckBoxList ID="cblViews" runat="server" RepeatDirection="Horizontal" RepeatLayout="Flow" CssClass="bcrt-views-choice">
+          <asp:ListItem Value="overall" Selected="True">Overall</asp:ListItem>
+          <asp:ListItem Value="male" Selected="True">Overall Male</asp:ListItem>
+          <asp:ListItem Value="female" Selected="True">Overall Female</asp:ListItem>
+          <asp:ListItem Value="agegroup" Selected="True">Age Groups</asp:ListItem>
+        </asp:CheckBoxList></p>
+      <p><label>Rotate reports every <asp:TextBox ID="txtRotate" runat="server" CssClass="form-control" TextMode="Number" Width="70" /> seconds</label>
+        (blank = no rotation; with "All races" it also steps through each race)</p>
+      <p><label>Refresh data every <asp:TextBox ID="txtPageRefresh" runat="server" CssClass="form-control" TextMode="Number" Width="70" /> seconds</label>
+        (blank = event setting)</p>
+      <asp:Button ID="btnRace" runat="server" CssClass="btn btn-secondary" Text="Save page settings" OnClick="btnRace_Click" CausesValidation="false" />
+    </fieldset>
     <p><asp:Button ID="btnNew" runat="server" CssClass="btn btn-secondary" Text="Add event" OnClick="btnNew_Click" CausesValidation="false" /></p>
     <asp:Label ID="lblMessage" runat="server" EnableViewState="false" CssClass="text-success" />
   </asp:Panel>
