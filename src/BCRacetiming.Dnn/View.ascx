@@ -18,6 +18,7 @@
         <li>On each page with this module, click <em>Show on this page</em> next to the event. Without it, the page shows the newest published event.</li>
         <li><em>Race shown on this page</em> limits the page to one race (Jaguar division), e.g. one page each for 5K, 10K and Half. "All races" shows race buttons.</li>
         <li><em>Reports shown</em> picks which reports this page offers (Overall, Overall Male, Overall Female, Age Groups).</li>
+        <li><em>Show top</em> N limits each report to its first N finishers (in Age Groups, the first N of each group). The search box still finds any racer.</li>
         <li><em>Rotate reports every</em> N seconds switches to the next report automatically, e.g. for a TV at the finish. With "All races" it then moves on to the next race. A visitor clicking or searching pauses rotation for 2 minutes.</li>
         <li><em>Refresh data every</em> overrides the event refresh for this page only. Leave blank to use the event setting.</li>
       </ul>
@@ -110,6 +111,8 @@
           <asp:ListItem Value="female" Selected="True">Overall Female</asp:ListItem>
           <asp:ListItem Value="agegroup" Selected="True">Age Groups</asp:ListItem>
         </asp:CheckBoxList></p>
+      <p><label>Show top <asp:TextBox ID="txtTopN" runat="server" CssClass="form-control" TextMode="Number" Width="70" /> finishers</label>
+        (per report, and per age group; blank = everyone. Search still finds anyone.)</p>
       <p><label>Rotate reports every <asp:TextBox ID="txtRotate" runat="server" CssClass="form-control" TextMode="Number" Width="70" /> seconds</label>
         (blank = no rotation; with "All races" it also steps through each race)</p>
       <p><label>Refresh data every <asp:TextBox ID="txtPageRefresh" runat="server" CssClass="form-control" TextMode="Number" Width="70" /> seconds</label>

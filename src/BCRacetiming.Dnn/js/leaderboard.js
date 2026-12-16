@@ -17,6 +17,7 @@
     this.views = (root.getAttribute("data-views") || known.join(",")).split(",").filter(function (v) { return known.indexOf(v) >= 0; });
     if (!this.views.length) this.views = known;
     this.view = this.views[0];
+    this.top = parseInt(root.getAttribute("data-top"), 10) || 0;          // show first N (0 = all)
     this.rotate = parseInt(root.getAttribute("data-rotate"), 10) || 0;   // seconds per report, 0 = off
     this.rotateTimer = null;
     this.pausedUntil = 0;
@@ -147,11 +148,16 @@
       groups.forEach(function (k) {
         var label = k.replace(/^(Male|Female) (Male|Female) /, "$2 ");
         self.table.appendChild(el("h3", { "class": "bcrt-group" }, label));
-        self.table.appendChild(self.grid(byKey[k], placeKey, showChip));
+        self.table.appendChild(self.grid(self.limit(byKey[k]), placeKey, showChip));
       });
     } else {
-      this.table.appendChild(this.grid(rows, placeKey, showChip));
+      this.table.appendChild(this.grid(this.limit(rows), placeKey, showChip));
     }
+  };
+
+  /* Top-N applies only while not searching, so a search can still find anyone. */
+  Board.prototype.limit = function (rows) {
+    return this.top > 0 && !this.search ? rows.slice(0, this.top) : rows;
   };
 
   Board.prototype.grid = function (rows, placeKey, showChip) {

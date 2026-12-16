@@ -15,7 +15,7 @@ namespace BCRacetiming.Dnn
         protected GridView gvEvents, gvUploads, gvLaptops;
         protected Literal litBoard, litEditTitle, litSiteUrl, litEventId, litUploadKey;
         protected HiddenField hidEventId;
-        protected TextBox txtRotate, txtPageRefresh, txtName, txtDate, txtLocation, txtRefresh;
+        protected TextBox txtTopN, txtRotate, txtPageRefresh, txtName, txtDate, txtLocation, txtRefresh;
         protected DropDownList ddlRankBy, ddlRace;
         protected CheckBox chkLive;
         protected CheckBoxList cblViews;
@@ -79,6 +79,8 @@ namespace BCRacetiming.Dnn
             ddlRace.SelectedValue = current ?? "";
             var pr = PageRefresh();
             txtPageRefresh.Text = pr.HasValue ? pr.Value.ToString(CultureInfo.InvariantCulture) : "";
+            var top = TopN();
+            txtTopN.Text = top.HasValue ? top.Value.ToString(CultureInfo.InvariantCulture) : "";
             var rot = RotateSeconds();
             txtRotate.Text = rot.HasValue ? rot.Value.ToString(CultureInfo.InvariantCulture) : "";
             var views = PageViews();
@@ -95,6 +97,13 @@ namespace BCRacetiming.Dnn
             var chosen = raw.Split(',').Select(v => v.Trim().ToLowerInvariant()).ToList();
             var list = AllViews.Where(chosen.Contains).ToList();
             return list.Count == 0 ? AllViews.ToList() : list;
+        }
+
+        /// <summary>Module setting "TopN": show only the first N finishers of each report / age group (blank = all).</summary>
+        private int? TopN()
+        {
+            int n;
+            return int.TryParse(Setting("TopN"), out n) && n > 0 ? n : (int?)null;
         }
 
         /// <summary>Module setting "RotateSeconds": switch to the next report every N seconds (blank = off).</summary>
@@ -125,6 +134,10 @@ namespace BCRacetiming.Dnn
             if (views.Count == 0) views = AllViews.ToList();
             mc.UpdateModuleSetting(ModuleId, "Views", string.Join(",", views));
             _saved["Views"] = string.Join(",", views);
+            var topN = int.TryParse(txtTopN.Text, out n) && n > 0 ? n.ToString(CultureInfo.InvariantCulture) : "";
+            mc.UpdateModuleSetting(ModuleId, "TopN", topN);
+            _saved["TopN"] = topN;
+            txtTopN.Text = topN;
             var rotate = int.TryParse(txtRotate.Text, out n) ? Math.Max(5, n).ToString(CultureInfo.InvariantCulture) : "";
             mc.UpdateModuleSetting(ModuleId, "RotateSeconds", rotate);
             _saved["RotateSeconds"] = rotate;
@@ -143,8 +156,8 @@ namespace BCRacetiming.Dnn
             }
             var api = DotNetNuke.Common.Globals.ApplicationPath + "/DesktopModules/BCRacetiming/API/";
             litBoard.Text = string.Format(CultureInfo.InvariantCulture,
-                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\" data-refresh=\"{3}\" data-views=\"{4}\" data-rotate=\"{5}\"></div>",
-                id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""), PageRefresh(), string.Join(",", PageViews()), RotateSeconds());
+                "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\" data-refresh=\"{3}\" data-views=\"{4}\" data-rotate=\"{5}\" data-top=\"{6}\"></div>",
+                id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""), PageRefresh(), string.Join(",", PageViews()), RotateSeconds(), TopN());
         }
 
         private void BindEvents()
