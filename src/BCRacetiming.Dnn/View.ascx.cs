@@ -12,13 +12,13 @@ namespace BCRacetiming.Dnn
     public partial class View : PortalModuleBase
     {
         protected Panel pnlAdmin, pnlEdit, pnlUploader, pnlPublic;
-        protected GridView gvEvents, gvUploads;
+        protected GridView gvEvents, gvUploads, gvLaptops;
         protected Literal litBoard, litEditTitle, litSiteUrl, litEventId, litUploadKey;
         protected HiddenField hidEventId;
         protected TextBox txtPageRefresh, txtName, txtDate, txtLocation, txtRefresh;
         protected DropDownList ddlRankBy, ddlRace;
         protected CheckBox chkLive;
-        protected Button btnRace, btnRebuild, btnSave, btnCancel, btnNew;
+        protected Button btnRefreshStatus, btnRace, btnRebuild, btnSave, btnCancel, btnNew;
         protected Label lblMessage;
 
         private readonly RaceRepository _repo = new RaceRepository();
@@ -144,6 +144,31 @@ namespace BCRacetiming.Dnn
             litUploadKey.Text = Server.HtmlEncode(ev.UploadKey);
             gvUploads.DataSource = _repo.GetRecentUploads(ev.EventId, 25);
             gvUploads.DataBind();
+            var now = DateTime.UtcNow;
+            gvLaptops.DataSource = _repo.GetLaptops(ev.EventId).Select(l => new
+            {
+                Laptop = l.LaptopName,
+                l.Role,
+                LastHeard = Ago(now - l.LastSeenUtc),
+                LastNewData = l.LastDataUtc.HasValue ? Ago(now - l.LastDataUtc.Value) : "never",
+                // The uploader checks in every 30 seconds even when nothing changes.
+                Status = (now - l.LastSeenUtc).TotalSeconds <= 90 ? "OK" : "NOT CONNECTED",
+            }).ToList();
+            gvLaptops.DataBind();
+        }
+
+        private static string Ago(TimeSpan t)
+        {
+            if (t.TotalSeconds < 60) return Math.Max(0, (int)t.TotalSeconds) + " s ago";
+            if (t.TotalMinutes < 60) return (int)t.TotalMinutes + " min ago";
+            if (t.TotalHours < 48) return (int)t.TotalHours + " h ago";
+            return (int)t.TotalDays + " days ago";
+        }
+
+        protected void btnRefreshStatus_Click(object sender, EventArgs e)
+        {
+            int id;
+            if (int.TryParse(hidEventId.Value, out id)) ShowEvent(id);
         }
 
         protected void btnNew_Click(object sender, EventArgs e)

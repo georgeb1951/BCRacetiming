@@ -35,6 +35,7 @@
       <h4>Troubleshooting</h4>
       <ul>
         <li><strong>Uploader says EventId/UploadKey not set:</strong> you edited the wrong file; edit <code>BCRTUploader.exe.config</code> next to the exe.</li>
+        <li><strong>Is a laptop still connected?</strong> Manage         <li><strong>Connected but nothing arrives:</strong>gt; Timing laptops. Each uploader checks in every 30 seconds; NOT CONNECTED means nothing heard for 90 seconds. "Last new data" is the last time its file actually changed.</li>
         <li><strong>Connected but nothing arrives:</strong> check the first line shows the right Jaguar folder.</li>
         <li><strong>401 / wrong upload key:</strong> copy the key again from Manage.</li>
         <li><strong>Results look stale:</strong> check <em>Recent uploads</em> below and the uploader window. <em>Rebuild results from stored files</em> re-merges everything the site has.</li>
@@ -78,6 +79,18 @@
           Event id: <code><asp:Literal ID="litEventId" runat="server" /></code><br />
           Upload key: <code><asp:Literal ID="litUploadKey" runat="server" /></code></p>
         <asp:Button ID="btnRebuild" runat="server" CssClass="btn btn-secondary" Text="Rebuild results from stored files" OnClick="btnRebuild_Click" CausesValidation="false" />
+        <h4>Timing laptops</h4>
+        <asp:GridView ID="gvLaptops" runat="server" AutoGenerateColumns="false" CssClass="bcrt-grid table table-sm table-bordered"
+            EmptyDataText="No laptop has connected yet.">
+          <Columns>
+            <asp:BoundField DataField="Laptop" HeaderText="Laptop" />
+            <asp:BoundField DataField="Role" HeaderText="Role" />
+            <asp:BoundField DataField="LastHeard" HeaderText="Last heard from" />
+            <asp:BoundField DataField="LastNewData" HeaderText="Last new data" />
+            <asp:BoundField DataField="Status" HeaderText="Status" />
+          </Columns>
+        </asp:GridView>
+        <asp:Button ID="btnRefreshStatus" runat="server" CausesValidation="false" CssClass="btn btn-sm btn-secondary" Text="Refresh status" OnClick="btnRefreshStatus_Click" />
         <h4>Recent uploads</h4>
         <asp:GridView ID="gvUploads" runat="server" AutoGenerateColumns="true" CssClass="bcrt-grid table table-sm table-bordered" />
       </asp:Panel>

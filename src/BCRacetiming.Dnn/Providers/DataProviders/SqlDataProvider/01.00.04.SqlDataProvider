@@ -1,0 +1,11 @@
+/* 01.00.04: laptop heartbeat ("last heard from") */
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Laptop]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_Laptop] (
+    EventId       INT            NOT NULL,
+    LaptopName    NVARCHAR(100)  NOT NULL,
+    Role          NVARCHAR(20)   NOT NULL,
+    LastSeenUtc   DATETIME2      NOT NULL,
+    LastDataUtc   DATETIME2      NULL,
+    CONSTRAINT PK_{objectQualifier}BCRT_Laptop PRIMARY KEY (EventId, LaptopName)
+)
+GO

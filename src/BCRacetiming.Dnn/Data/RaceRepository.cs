@@ -43,6 +43,14 @@ namespace BCRacetiming.Dnn.Data
         public string Outcome { get; set; }
     }
 
+    public class LaptopStatus
+    {
+        public string LaptopName { get; set; }
+        public string Role { get; set; }
+        public DateTime LastSeenUtc { get; set; }
+        public DateTime? LastDataUtc { get; set; }
+    }
+
     /// <summary>
     /// Plain ADO.NET against the DNN database. Table names get the site's databaseOwner and
     /// objectQualifier, exactly as the SqlDataProvider install script created them.
@@ -158,6 +166,28 @@ namespace BCRacetiming.Dnn.Data
             using (var r = Cmd(c, "SELECT TOP (@p1) ReceivedUtc, LaptopName, FileKind, Role, RowsParsed, Outcome FROM " + T("Upload") + " WHERE EventId=@p0 ORDER BY UploadId DESC", null, eventId, count).ExecuteReader())
                 while (r.Read())
                     list.Add(new UploadLogEntry { ReceivedUtc = r.GetDateTime(0), LaptopName = r.GetString(1), FileKind = r.GetString(2), Role = r.GetString(3), RowsParsed = r.IsDBNull(4) ? (int?)null : r.GetInt32(4), Outcome = r.IsDBNull(5) ? null : r.GetString(5) });
+            return list;
+        }
+
+        // ---------- laptop heartbeat ----------
+
+        public void TouchLaptop(int eventId, string laptop, string role, bool newData)
+        {
+            using (var c = Open())
+                Cmd(c, "MERGE " + T("Laptop") + " AS t USING (SELECT @p0 EventId, @p1 LaptopName) AS s " +
+                       "ON t.EventId=s.EventId AND t.LaptopName=s.LaptopName " +
+                       "WHEN MATCHED THEN UPDATE SET Role=@p2, LastSeenUtc=SYSUTCDATETIME(), LastDataUtc=CASE WHEN @p3=1 THEN SYSUTCDATETIME() ELSE t.LastDataUtc END " +
+                       "WHEN NOT MATCHED THEN INSERT (EventId, LaptopName, Role, LastSeenUtc, LastDataUtc) VALUES (@p0,@p1,@p2,SYSUTCDATETIME(),CASE WHEN @p3=1 THEN SYSUTCDATETIME() END);",
+                    null, eventId, laptop, role, newData ? 1 : 0).ExecuteNonQuery();
+        }
+
+        public List<LaptopStatus> GetLaptops(int eventId)
+        {
+            var list = new List<LaptopStatus>();
+            using (var c = Open())
+            using (var r = Cmd(c, "SELECT LaptopName, Role, LastSeenUtc, LastDataUtc FROM " + T("Laptop") + " WHERE EventId=@p0 ORDER BY LaptopName", null, eventId).ExecuteReader())
+                while (r.Read())
+                    list.Add(new LaptopStatus { LaptopName = r.GetString(0), Role = r.GetString(1), LastSeenUtc = r.GetDateTime(2), LastDataUtc = r.IsDBNull(3) ? (DateTime?)null : r.GetDateTime(3) });
             return list;
         }
 

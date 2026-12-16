@@ -1,4 +1,6 @@
 /* Removes all BCRacetiming tables and data. */
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Laptop]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_Laptop]
+GO
 IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Result]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_Result]
 GO
 IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_AgeGroupSet]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_AgeGroupSet]

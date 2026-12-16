@@ -56,6 +56,7 @@ namespace BCRacetiming.Dnn.Services
             try
             {
                 var result = new ImportService(repo).Import(ev, laptop.Trim(), laptopRole, fileKind, text);
+                repo.TouchLaptop(eventId, laptop.Trim(), laptopRole.ToString(), result.Changed);
                 return Request.CreateResponse(HttpStatusCode.OK, new { result.Changed, result.Rows, result.Message });
             }
             catch (Exception ex)
@@ -68,12 +69,16 @@ namespace BCRacetiming.Dnn.Services
         /// <summary>Lets the uploader test its settings without sending data.</summary>
         [HttpGet]
         [AllowAnonymous]
-        public HttpResponseMessage Ping(int eventId)
+        public HttpResponseMessage Ping(int eventId, string laptop = null, string role = null)
         {
-            var ev = new RaceRepository().GetEvent(eventId);
+            var repo = new RaceRepository();
+            var ev = repo.GetEvent(eventId);
             var key = Request.Headers.Contains("X-BCRT-Key") ? Request.Headers.GetValues("X-BCRT-Key").FirstOrDefault() : null;
             if (ev == null || !ImportService.KeysMatch(key, ev.UploadKey))
                 return Request.CreateResponse(HttpStatusCode.Unauthorized, "Unknown event or wrong upload key");
+            LaptopRole r;
+            if (!string.IsNullOrWhiteSpace(laptop) && laptop.Length <= 100 && LaptopRole.TryParse(role, out r))
+                repo.TouchLaptop(eventId, laptop.Trim(), r.ToString(), false);
             return Request.CreateResponse(HttpStatusCode.OK, new { ev.Name, ev.EventDate });
         }
     }

@@ -26,6 +26,7 @@ namespace BCRacetiming.Uploader
         };
 
         private static readonly Dictionary<string, string> LastSent = new Dictionary<string, string>();
+        private const int HeartbeatSeconds = 30;
         private static readonly AutoResetEvent Changed = new AutoResetEvent(false);
 
         private static string _siteUrl, _uploadKey, _laptop, _folder;
@@ -63,6 +64,7 @@ namespace BCRacetiming.Uploader
                         if (kv.Value != "RaceData" && !_role.IsMaster) continue;   // settings files come from Finish/Reporting
                         TrySend(Path.Combine(_folder, kv.Key), kv.Value);
                     }
+                    if ((DateTime.UtcNow - _lastPing).TotalSeconds >= HeartbeatSeconds) Ping();
                 }
             }
         }
@@ -86,14 +88,28 @@ namespace BCRacetiming.Uploader
             return ok;
         }
 
+        private static DateTime _lastPing = DateTime.MinValue;
+        private static bool? _lastPingOk;
+
+        /// <summary>
+        /// Checks in with the site (so Manage can show "last heard from") and reports only when the
+        /// connection state changes, to keep the window readable on race day.
+        /// </summary>
         private static void Ping()
         {
+            _lastPing = DateTime.UtcNow;
+            bool ok;
+            string message;
             try
             {
-                var r = _http.GetAsync(_siteUrl + "/DesktopModules/BCRacetiming/API/Upload/Ping?eventId=" + _eventId).Result;
-                Log(r.IsSuccessStatusCode ? "Connected: " + r.Content.ReadAsStringAsync().Result : "Site said " + (int)r.StatusCode + ": " + r.Content.ReadAsStringAsync().Result);
+                var r = _http.GetAsync(_siteUrl + "/DesktopModules/BCRacetiming/API/Upload/Ping?eventId=" + _eventId +
+                                       "&laptop=" + Uri.EscapeDataString(_laptop) + "&role=" + _role).Result;
+                ok = r.IsSuccessStatusCode;
+                message = ok ? "Connected: " + r.Content.ReadAsStringAsync().Result : "Site said " + (int)r.StatusCode + ": " + r.Content.ReadAsStringAsync().Result;
             }
-            catch (Exception ex) { Log("Cannot reach site yet (" + Inner(ex) + "); will keep trying."); }
+            catch (Exception ex) { ok = false; message = "Cannot reach site (" + Inner(ex) + "); will keep trying."; }
+            if (_lastPingOk != ok) Log(message);
+            _lastPingOk = ok;
         }
 
         private static void TrySend(string path, string kind)
