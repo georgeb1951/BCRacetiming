@@ -58,9 +58,10 @@
         <asp:TemplateField>
           <ItemTemplate>
             <%-- Plain submit buttons: no inline JavaScript, so DNN's Content Security Policy can't block them. --%>
-            <asp:Button runat="server" Text="Manage" CommandName="Manage" CommandArgument='<%# Eval("EventId") %>'
+            <asp:Button runat="server" Text='<%# IsOpen(Eval("EventId")) ? "Hide" : "Manage" %>' CommandName="Manage" CommandArgument='<%# Eval("EventId") %>'
                 CausesValidation="false" UseSubmitBehavior="true" CssClass="btn btn-sm btn-secondary" />
-            <asp:Button runat="server" Text="Show on this page" CommandName="Show" CommandArgument='<%# Eval("EventId") %>'
+            <asp:Button runat="server" Text='<%# IsShownHere(Eval("EventId")) ? "Shown on this page" : "Show on this page" %>'
+                Enabled='<%# !IsShownHere(Eval("EventId")) %>' CommandName="Show" CommandArgument='<%# Eval("EventId") %>'
                 CausesValidation="false" UseSubmitBehavior="true" CssClass="btn btn-sm btn-secondary" />
           </ItemTemplate>
         </asp:TemplateField>

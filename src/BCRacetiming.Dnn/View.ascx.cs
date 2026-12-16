@@ -160,6 +160,19 @@ namespace BCRacetiming.Dnn
                 id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""), PageRefresh(), string.Join(",", PageViews()), RotateSeconds(), TopN());
         }
 
+        /// <summary>Is this event the one this page's leaderboard shows (pinned, or newest published)?</summary>
+        protected bool IsShownHere(object eventId)
+        {
+            var shown = BoardEventId();
+            return shown.HasValue && Convert.ToInt32(eventId, CultureInfo.InvariantCulture) == shown.Value;
+        }
+
+        /// <summary>Is this event's Manage panel open?</summary>
+        protected bool IsOpen(object eventId)
+        {
+            return pnlEdit.Visible && hidEventId.Value == Convert.ToString(eventId, CultureInfo.InvariantCulture);
+        }
+
         private void BindEvents()
         {
             gvEvents.DataSource = _repo.GetEvents(PortalId);
@@ -170,13 +183,20 @@ namespace BCRacetiming.Dnn
         {
             int eventId;
             if (!int.TryParse(Convert.ToString(e.CommandArgument, CultureInfo.InvariantCulture), out eventId)) return;
-            if (e.CommandName == "Manage") ShowEvent(eventId);
+            if (e.CommandName == "Manage")
+            {
+                // Manage toggles: a second click on the open event closes the panel.
+                if (IsOpen(eventId)) { pnlEdit.Visible = false; hidEventId.Value = ""; }
+                else ShowEvent(eventId);
+                BindEvents();
+            }
             else if (e.CommandName == "Show")
             {
                 new ModuleController().UpdateModuleSetting(ModuleId, "EventId", eventId.ToString(CultureInfo.InvariantCulture));
                 _saved["EventId"] = eventId.ToString(CultureInfo.InvariantCulture);
                 BindBoard();
                 BindRaces();
+                BindEvents();
                 lblMessage.Text = "This page now shows event " + eventId + ".";
             }
         }
@@ -268,8 +288,8 @@ namespace BCRacetiming.Dnn
                     UploadKey = ImportService.NewUploadKey(), IsLive = chkLive.Checked, RefreshSeconds = refresh, RankBy = ddlRankBy.SelectedValue,
                 });
             }
-            BindEvents();
             ShowEvent(id);
+            BindEvents();
             lblMessage.Text = "Saved.";
         }
 
@@ -288,6 +308,8 @@ namespace BCRacetiming.Dnn
         protected void btnCancel_Click(object sender, EventArgs e)
         {
             pnlEdit.Visible = false;
+            hidEventId.Value = "";
+            BindEvents();
         }
     }
 }

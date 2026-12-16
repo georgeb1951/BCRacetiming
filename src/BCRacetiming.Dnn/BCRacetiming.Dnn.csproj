@@ -6,14 +6,14 @@
     <LangVersion>7.3</LangVersion>
     <RootNamespace>BCRacetiming.Dnn</RootNamespace>
     <AssemblyName>BCRacetiming.Dnn</AssemblyName>
-    <Version>1.0.8</Version>
+    <Version>1.0.9</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <!-- CS0618: APIs DNN marks for removal in v12. Kept so the module still runs on DNN 10.0 to 10.3. -->
     <NoWarn>$(NoWarn);CS0618</NoWarn>
     <!-- MSB3277: DNN's own packages disagree on Microsoft.Extensions.DependencyInjection versions. These are
          compile-only references (never copied to the site), so the site's own copy is what runs. -->
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
-    <PackageVersionText>01.00.08</PackageVersionText>
+    <PackageVersionText>01.00.09</PackageVersionText>
   </PropertyGroup>
   <ItemGroup>
     <!-- DNN and Web API assemblies already exist on the site, so they are compile-only references. -->
