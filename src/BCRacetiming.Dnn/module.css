@@ -20,3 +20,10 @@
   .bcrt-table th:nth-child(4), .bcrt-table td:nth-child(4),
   .bcrt-table th:nth-child(6), .bcrt-table td:nth-child(6) { display: none; }
 }
+
+/* Admin screen */
+.bcrt-admin { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 2px solid #e3e6ee; }
+.bcrt-grid { border-collapse: collapse; margin: .5em 0 1em; }
+.bcrt-grid th, .bcrt-grid td { padding: .3em .7em; border: 1px solid #d9dde7; text-align: left; }
+.bcrt-grid th { background: #f2f4f9; }
+.bcrt-admin input[type=submit] { margin-right: .3em; }

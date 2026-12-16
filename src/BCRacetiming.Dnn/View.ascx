@@ -3,7 +3,7 @@
 <div class="bcrt">
   <asp:Panel ID="pnlAdmin" runat="server" Visible="false" CssClass="bcrt-admin">
     <h3>Race events</h3>
-    <asp:GridView ID="gvEvents" runat="server" AutoGenerateColumns="false" DataKeyNames="EventId" CssClass="table"
+    <asp:GridView ID="gvEvents" runat="server" AutoGenerateColumns="false" DataKeyNames="EventId" CssClass="bcrt-grid"
         OnRowCommand="gvEvents_RowCommand">
       <Columns>
         <asp:BoundField DataField="EventId" HeaderText="Id" />
@@ -13,8 +13,8 @@
         <asp:BoundField DataField="RefreshSeconds" HeaderText="Refresh (s)" />
         <asp:BoundField DataField="RankBy" HeaderText="Rank by" />
         <asp:BoundField DataField="LastDataUtc" HeaderText="Last data (UTC)" />
-        <asp:ButtonField CommandName="Select" Text="Manage" />
-        <asp:ButtonField CommandName="Show" Text="Show on this page" />
+        <asp:ButtonField CommandName="Select" Text="Manage" ButtonType="Button" />
+        <asp:ButtonField CommandName="Show" Text="Show on this page" ButtonType="Button" />
       </Columns>
     </asp:GridView>
 
@@ -34,7 +34,7 @@
           Upload key: <code><asp:Literal ID="litUploadKey" runat="server" /></code></p>
         <asp:Button ID="btnRebuild" runat="server" Text="Rebuild results from stored files" OnClick="btnRebuild_Click" CausesValidation="false" />
         <h4>Recent uploads</h4>
-        <asp:GridView ID="gvUploads" runat="server" AutoGenerateColumns="true" CssClass="table" />
+        <asp:GridView ID="gvUploads" runat="server" AutoGenerateColumns="true" CssClass="bcrt-grid" />
       </asp:Panel>
       <asp:Button ID="btnSave" runat="server" Text="Save" OnClick="btnSave_Click" />
       <asp:Button ID="btnCancel" runat="server" Text="Close" OnClick="btnCancel_Click" CausesValidation="false" />
