@@ -131,10 +131,37 @@
     return t;
   };
 
-  function init() {
-    Array.prototype.forEach.call(document.querySelectorAll(".bcrt-board[data-event]"), function (root) {
-      if (!root.getAttribute("data-started")) { root.setAttribute("data-started", "1"); new Board(root); }
-    });
+  /* Use the theme's link color as the accent, so buttons match the site even without Bootstrap. */
+  function themeAccent(root) {
+    try {
+      var a = document.querySelector("#dnn_ContentPane a[href], main a[href], a[href]");
+      var c = a ? getComputedStyle(a).color : "";
+      if (c) root.style.setProperty("--bcrt-accent", c);
+    } catch (e) { /* keep the CSS default */ }
   }
+
+  function start(root) {
+    if (root.getAttribute("data-started")) return;
+    root.setAttribute("data-started", "1");
+    try {
+      themeAccent(root);
+      new Board(root);
+    } catch (e) {
+      root.textContent = "Leaderboard error: " + (e && e.message ? e.message : e);
+    }
+  }
+
+  function init() {
+    Array.prototype.forEach.call(document.querySelectorAll(".bcrt-board[data-event]"), start);
+  }
+
+  /* Start now, on load, and whenever DNN swaps page content (partial postbacks), so a
+     button click on the admin screen never leaves an empty leaderboard. */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  window.addEventListener("load", init);
+  if (window.MutationObserver) new MutationObserver(init).observe(document.documentElement, { childList: true, subtree: true });
+  try {
+    if (window.Sys && Sys.WebForms && Sys.WebForms.PageRequestManager)
+      Sys.WebForms.PageRequestManager.getInstance().add_endRequest(init);
+  } catch (e) { /* not using MS AJAX */ }
 })();

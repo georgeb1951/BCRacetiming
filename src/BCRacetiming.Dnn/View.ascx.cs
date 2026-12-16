@@ -23,6 +23,16 @@ namespace BCRacetiming.Dnn
 
         private readonly RaceRepository _repo = new RaceRepository();
 
+        // Values saved during this request; DNN's Settings collection is not refreshed until the next request.
+        private readonly System.Collections.Generic.Dictionary<string, string> _saved = new System.Collections.Generic.Dictionary<string, string>();
+
+        private string Setting(string key)
+        {
+            string v;
+            if (_saved.TryGetValue(key, out v)) return v;
+            return Settings.ContainsKey(key) ? Convert.ToString(Settings[key], CultureInfo.InvariantCulture) : null;
+        }
+
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
@@ -42,7 +52,7 @@ namespace BCRacetiming.Dnn
         private int? BoardEventId()
         {
             int id;
-            var setting = Settings["EventId"] as string;
+            var setting = Setting("EventId");
             if (int.TryParse(setting, out id) && id > 0) return id;
             var latest = _repo.GetEvents(PortalId).FirstOrDefault(e => e.IsLive);
             return latest == null ? (int?)null : latest.EventId;
@@ -51,7 +61,7 @@ namespace BCRacetiming.Dnn
         /// <summary>Module setting "Race": one Jaguar division (e.g. 5K) pinned to this module; blank shows all races as tabs.</summary>
         private string BoardRace()
         {
-            var race = Settings["Race"] as string;
+            var race = Setting("Race");
             return string.IsNullOrWhiteSpace(race) ? null : race;
         }
 
@@ -74,18 +84,18 @@ namespace BCRacetiming.Dnn
         private int? PageRefresh()
         {
             int n;
-            return int.TryParse(Settings["RefreshSeconds"] as string, out n) && n >= 5 ? n : (int?)null;
+            return int.TryParse(Setting("RefreshSeconds"), out n) && n >= 5 ? n : (int?)null;
         }
 
         protected void btnRace_Click(object sender, EventArgs e)
         {
             var mc = new ModuleController();
             mc.UpdateModuleSetting(ModuleId, "Race", ddlRace.SelectedValue);
-            Settings["Race"] = ddlRace.SelectedValue;
+            _saved["Race"] = ddlRace.SelectedValue;
             int n;
             var refresh = int.TryParse(txtPageRefresh.Text, out n) ? Math.Max(5, n).ToString(CultureInfo.InvariantCulture) : "";
             mc.UpdateModuleSetting(ModuleId, "RefreshSeconds", refresh);
-            Settings["RefreshSeconds"] = refresh;
+            _saved["RefreshSeconds"] = refresh;
             txtPageRefresh.Text = refresh;
             BindBoard();
             lblMessage.Text = string.IsNullOrEmpty(ddlRace.SelectedValue) ? "This page shows all races." : "This page shows " + Server.HtmlEncode(ddlRace.SelectedValue) + " only.";
@@ -118,7 +128,7 @@ namespace BCRacetiming.Dnn
             else if (e.CommandName == "Show")
             {
                 new ModuleController().UpdateModuleSetting(ModuleId, "EventId", eventId.ToString(CultureInfo.InvariantCulture));
-                Settings["EventId"] = eventId.ToString(CultureInfo.InvariantCulture);
+                _saved["EventId"] = eventId.ToString(CultureInfo.InvariantCulture);
                 BindBoard();
                 BindRaces();
                 lblMessage.Text = "This page now shows event " + eventId + ".";

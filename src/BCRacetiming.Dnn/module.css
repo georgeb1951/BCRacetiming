@@ -1,32 +1,43 @@
 /* BC Race Timing. DNN loads module.css from the module folder automatically.
-   Colors, fonts and table/button looks come from the site theme (Bootstrap classes:
-   btn, btn-primary, table, form-control). This file only does layout, so it works with
-   non-Bootstrap themes too. Override any of it in the theme's skin.css if needed. */
-.bcrt-board { font-variant-numeric: tabular-nums; }
-.bcrt-title { margin: 0 0 .25em; }
-.bcrt-status { font-size: .85em; opacity: .75; margin-bottom: .75em; }
-.bcrt-status.bcrt-error { opacity: 1; font-weight: bold; }
-.bcrt-races, .bcrt-views { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .5em; }
-.bcrt-races button, .bcrt-views button { cursor: pointer; }
-.bcrt-races button[aria-selected="true"], .bcrt-views button[aria-selected="true"] { font-weight: bold; }
-.bcrt-find { margin: .25em 0 .75em; width: 100%; max-width: 280px; }
-.bcrt-table table { width: 100%; border-collapse: collapse; }
-.bcrt-table th, .bcrt-table td { padding: .35em .5em; text-align: left; }
-.bcrt-table th { position: sticky; top: 0; background: inherit; }
-.bcrt-time { white-space: nowrap; }
-.bcrt-group { margin: 1.25em 0 .4em; font-size: 1.1em; }
-.bcrt-empty { opacity: .75; }
+   Fonts and text colors come from the site theme. The accent color is read from the theme's
+   link color at runtime (--bcrt-accent). Rules use :where() so they carry no weight: a Bootstrap
+   theme's .btn/.table styles, or anything in the theme's skin.css, win automatically. */
+.bcrt-board { --bcrt-accent: #1d3f8f; --bcrt-line: rgba(127,127,127,.25); --bcrt-band: rgba(127,127,127,.07);
+  font-variant-numeric: tabular-nums; }
+:where(.bcrt-board) .bcrt-title { margin: 0 0 .25em; }
+:where(.bcrt-board) .bcrt-status { font-size: .85em; opacity: .75; margin-bottom: .75em; }
+:where(.bcrt-board) .bcrt-status.bcrt-error { opacity: 1; font-weight: bold; color: #b00020; }
+:where(.bcrt-board) .bcrt-races, :where(.bcrt-board) .bcrt-views { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .6em; }
+:where(.bcrt-board) .bcrt-races button, :where(.bcrt-board) .bcrt-views button {
+  font: inherit; font-size: .95em; line-height: 1.2; padding: .4em .9em; cursor: pointer;
+  border: 1px solid var(--bcrt-accent); border-radius: 4px; background: transparent; color: var(--bcrt-accent);
+}
+:where(.bcrt-board) .bcrt-races button:hover, :where(.bcrt-board) .bcrt-views button:hover { background: var(--bcrt-band); }
+:where(.bcrt-board) .bcrt-races button[aria-selected="true"], :where(.bcrt-board) .bcrt-views button[aria-selected="true"] {
+  background: var(--bcrt-accent); color: #fff;
+}
+:where(.bcrt-board) .bcrt-find { font: inherit; margin: .25em 0 .9em; padding: .4em .6em; width: 100%; max-width: 280px;
+  border: 1px solid var(--bcrt-line); border-radius: 4px; background: transparent; color: inherit; }
+:where(.bcrt-board) .bcrt-table table { width: 100%; border-collapse: collapse; }
+:where(.bcrt-board) .bcrt-table th, :where(.bcrt-board) .bcrt-table td { padding: .45em .6em; text-align: left; border-bottom: 1px solid var(--bcrt-line); }
+:where(.bcrt-board) .bcrt-table th { font-weight: bold; border-bottom: 2px solid var(--bcrt-accent); }
+:where(.bcrt-board) .bcrt-table tbody tr:nth-child(even) { background: var(--bcrt-band); }
+:where(.bcrt-board) .bcrt-time { white-space: nowrap; }
+:where(.bcrt-board) .bcrt-group { margin: 1.4em 0 .4em; font-size: 1.1em; color: var(--bcrt-accent); }
+:where(.bcrt-board) .bcrt-empty { opacity: .75; }
 @media (max-width: 640px) {
   .bcrt-table th:nth-child(4), .bcrt-table td:nth-child(4),
   .bcrt-table th:nth-child(6), .bcrt-table td:nth-child(6) { display: none; }
 }
 
 /* Admin screen */
-.bcrt-admin { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 1px solid rgba(0,0,0,.15); }
-.bcrt-admin .bcrt-grid th, .bcrt-admin .bcrt-grid td { padding: .3em .7em; }
-.bcrt-admin input[type=submit] { margin-right: .3em; }
-.bcrt-admin .form-control { display: inline-block; width: auto; }
-.bcrt-help { margin: 1em 0; padding: 1em 1.25em; border: 1px solid rgba(0,0,0,.15); border-radius: 4px; }
-.bcrt-help h4 { margin-top: 1em; }
-.bcrt-help h4:first-child { margin-top: 0; }
-.bcrt-help code { white-space: nowrap; }
+:where(.bcrt-admin) { margin-bottom: 2em; padding-bottom: 1em; border-bottom: 1px solid rgba(127,127,127,.3); }
+:where(.bcrt-admin) .bcrt-grid { border-collapse: collapse; margin: .5em 0 1em; }
+:where(.bcrt-admin) .bcrt-grid th, :where(.bcrt-admin) .bcrt-grid td { padding: .35em .7em; border: 1px solid rgba(127,127,127,.3); text-align: left; }
+:where(.bcrt-admin) .bcrt-grid th { background: rgba(127,127,127,.08); }
+:where(.bcrt-admin) input[type=submit] { font: inherit; padding: .3em .8em; margin: 0 .3em .3em 0; cursor: pointer; }
+:where(.bcrt-admin) p { margin: .5em 0; }
+:where(.bcrt-help) { margin: 1em 0; padding: .75em 1.25em; border: 1px solid rgba(127,127,127,.3); border-radius: 4px; }
+:where(.bcrt-help) summary { cursor: pointer; }
+:where(.bcrt-help) h4 { margin-top: 1em; }
+:where(.bcrt-help) code { white-space: nowrap; }
