@@ -51,8 +51,15 @@
         <asp:BoundField DataField="RefreshSeconds" HeaderText="Refresh (s)" />
         <asp:BoundField DataField="RankBy" HeaderText="Rank by" />
         <asp:BoundField DataField="LastDataUtc" HeaderText="Last data (UTC)" />
-        <asp:ButtonField CommandName="Select" Text="Manage" ButtonType="Button" ControlStyle-CssClass="btn btn-sm btn-secondary" />
-        <asp:ButtonField CommandName="Show" Text="Show on this page" ButtonType="Button" ControlStyle-CssClass="btn btn-sm btn-secondary" />
+        <asp:TemplateField>
+          <ItemTemplate>
+            <%-- Plain submit buttons: no inline JavaScript, so DNN's Content Security Policy can't block them. --%>
+            <asp:Button runat="server" Text="Manage" CommandName="Manage" CommandArgument='<%# Eval("EventId") %>'
+                CausesValidation="false" UseSubmitBehavior="true" CssClass="btn btn-sm btn-secondary" />
+            <asp:Button runat="server" Text="Show on this page" CommandName="Show" CommandArgument='<%# Eval("EventId") %>'
+                CausesValidation="false" UseSubmitBehavior="true" CssClass="btn btn-sm btn-secondary" />
+          </ItemTemplate>
+        </asp:TemplateField>
       </Columns>
     </asp:GridView>
 
@@ -74,7 +81,7 @@
         <h4>Recent uploads</h4>
         <asp:GridView ID="gvUploads" runat="server" AutoGenerateColumns="true" CssClass="bcrt-grid table table-sm table-bordered" />
       </asp:Panel>
-      <asp:Button ID="btnSave" runat="server" Text="Save" CssClass="btn btn-primary" OnClick="btnSave_Click" />
+      <asp:Button ID="btnSave" runat="server" CausesValidation="false" Text="Save" CssClass="btn btn-primary" OnClick="btnSave_Click" />
       <asp:Button ID="btnCancel" runat="server" CssClass="btn btn-secondary" Text="Close" OnClick="btnCancel_Click" CausesValidation="false" />
     </asp:Panel>
     <p><label>Race shown on this page

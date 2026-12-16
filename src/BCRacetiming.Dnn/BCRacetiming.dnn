@@ -1,6 +1,6 @@
 <dotnetnuke type="Package" version="6.0">
   <packages>
-    <package name="BCRacetiming" type="Module" version="01.00.02">
+    <package name="BCRacetiming" type="Module" version="01.00.03">
       <friendlyName>BC Race Timing</friendlyName>
       <description>Live race results and leaderboards from Innovative Timing Systems Jaguar V7.</description>
       <owner>

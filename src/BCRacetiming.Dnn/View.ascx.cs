@@ -23,6 +23,13 @@ namespace BCRacetiming.Dnn
 
         private readonly RaceRepository _repo = new RaceRepository();
 
+        protected override void OnInit(EventArgs e)
+        {
+            base.OnInit(e);
+            // Register the leaderboard script early and on every request, postbacks included.
+            ClientResourceManager.RegisterScript(Page, ControlPath + "js/leaderboard.js");
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -92,7 +99,6 @@ namespace BCRacetiming.Dnn
                 litBoard.Text = "<p>No results are published yet.</p>";
                 return;
             }
-            ClientResourceManager.RegisterScript(Page, ControlPath + "js/leaderboard.js");
             var api = DotNetNuke.Common.Globals.ApplicationPath + "/DesktopModules/BCRacetiming/API/";
             litBoard.Text = string.Format(CultureInfo.InvariantCulture,
                 "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\" data-refresh=\"{3}\"></div>", id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""), PageRefresh());
@@ -106,9 +112,9 @@ namespace BCRacetiming.Dnn
 
         protected void gvEvents_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            int row = Convert.ToInt32(e.CommandArgument, CultureInfo.InvariantCulture);
-            int eventId = (int)gvEvents.DataKeys[row].Value;
-            if (e.CommandName == "Select") ShowEvent(eventId);
+            int eventId;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument, CultureInfo.InvariantCulture), out eventId)) return;
+            if (e.CommandName == "Manage") ShowEvent(eventId);
             else if (e.CommandName == "Show")
             {
                 new ModuleController().UpdateModuleSetting(ModuleId, "EventId", eventId.ToString(CultureInfo.InvariantCulture));
