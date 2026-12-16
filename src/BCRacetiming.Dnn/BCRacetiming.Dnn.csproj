@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- DNN 10 module. Build output BCRacetiming.Dnn.dll + BCRacetiming.Core.dll go in the site's bin folder;
+       .ascx/.js/.css and SqlDataProvider scripts are packaged by the .dnn manifest (see package.ps1). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>BCRacetiming.Dnn</RootNamespace>
+    <AssemblyName>BCRacetiming.Dnn</AssemblyName>
+    <Version>1.0.0</Version>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- DNN and Web API assemblies already exist on the site, so they are compile-only references. -->
+    <PackageReference Include="DotNetNuke.Core" Version="10.4.1" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="DotNetNuke.Web" Version="10.4.1" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.3.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BCRacetiming.Core\BCRacetiming.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="**\*.ascx;**\*.resx;**\*.SqlDataProvider;BCRacetiming.dnn;js\**;css\**" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+</Project>

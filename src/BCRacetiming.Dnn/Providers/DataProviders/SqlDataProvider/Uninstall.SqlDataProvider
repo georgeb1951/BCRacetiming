@@ -1,0 +1,15 @@
+/* Removes all BCRacetiming tables and data. */
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Result]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_Result]
+GO
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_AgeGroupSet]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_AgeGroupSet]
+GO
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_AgeGroup]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_AgeGroup]
+GO
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Division]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_Division]
+GO
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Upload]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_Upload]
+GO
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_LaptopFile]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_LaptopFile]
+GO
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Event]', N'U') IS NOT NULL DROP TABLE {databaseOwner}[{objectQualifier}BCRT_Event]
+GO

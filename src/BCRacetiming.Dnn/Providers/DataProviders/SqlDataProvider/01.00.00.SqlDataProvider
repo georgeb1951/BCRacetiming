@@ -1,0 +1,107 @@
+/* BCRacetiming 01.00.00 install script. DNN replaces {databaseOwner} and {objectQualifier}. */
+/* All times are stored as milliseconds (INT): times of day since midnight, elapsed times as durations. */
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Event]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_Event] (
+    EventId         INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_{objectQualifier}BCRT_Event PRIMARY KEY,
+    PortalId        INT            NOT NULL,
+    Name            NVARCHAR(200)  NOT NULL,
+    EventDate       DATE           NOT NULL,
+    Location        NVARCHAR(200)  NULL,
+    UploadKey       NVARCHAR(64)   NOT NULL,
+    IsLive          BIT            NOT NULL CONSTRAINT DF_{objectQualifier}BCRT_Event_IsLive DEFAULT 0,
+    RefreshSeconds  INT            NOT NULL CONSTRAINT DF_{objectQualifier}BCRT_Event_Refresh DEFAULT 30,
+    RankBy          NVARCHAR(10)   NOT NULL CONSTRAINT DF_{objectQualifier}BCRT_Event_RankBy DEFAULT N'Gun',
+    LastDataUtc     DATETIME2      NULL,
+    CreatedUtc      DATETIME2      NOT NULL CONSTRAINT DF_{objectQualifier}BCRT_Event_Created DEFAULT SYSUTCDATETIME()
+)
+GO
+
+/* Latest scrubbed file from each laptop. Merging re-reads these, so a late or resent file never loses data. */
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_LaptopFile]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_LaptopFile] (
+    EventId      INT            NOT NULL,
+    LaptopName   NVARCHAR(100)  NOT NULL,
+    FileKind     NVARCHAR(20)   NOT NULL,   /* RaceData / Divisions / AgeGroups */
+    Role         NVARCHAR(20)   NOT NULL,   /* Start / Split1..Split10 / Finish / Reporting */
+    Content      NVARCHAR(MAX)  NOT NULL,
+    Sha256       CHAR(64)       NOT NULL,
+    ReceivedUtc  DATETIME2      NOT NULL,
+    CONSTRAINT PK_{objectQualifier}BCRT_LaptopFile PRIMARY KEY (EventId, LaptopName, FileKind)
+)
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Upload]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_Upload] (
+    UploadId     INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_{objectQualifier}BCRT_Upload PRIMARY KEY,
+    EventId      INT            NOT NULL,
+    LaptopName   NVARCHAR(100)  NOT NULL,
+    FileKind     NVARCHAR(20)   NOT NULL,
+    Role         NVARCHAR(20)   NOT NULL,
+    Sha256       CHAR(64)       NOT NULL,
+    ReceivedUtc  DATETIME2      NOT NULL,
+    RowsParsed   INT            NULL,
+    Outcome      NVARCHAR(200)  NULL
+)
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Division]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_Division] (
+    EventId      INT            NOT NULL,
+    DivisionNo   INT            NOT NULL,
+    Name         NVARCHAR(100)  NOT NULL,
+    AgeGroupSet  CHAR(1)        NOT NULL,
+    Mode         NVARCHAR(50)   NULL,
+    CONSTRAINT PK_{objectQualifier}BCRT_Division PRIMARY KEY (EventId, DivisionNo)
+)
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_AgeGroup]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_AgeGroup] (
+    EventId      INT            NOT NULL,
+    SetLetter    CHAR(1)        NOT NULL,
+    GroupNo      INT            NOT NULL,
+    Gender       CHAR(1)        NOT NULL,
+    Label        NVARCHAR(50)   NOT NULL,
+    MinAge       INT            NOT NULL,
+    MaxAge       INT            NOT NULL,
+    CONSTRAINT PK_{objectQualifier}BCRT_AgeGroup PRIMARY KEY (EventId, SetLetter, GroupNo, Gender)
+)
+GO
+
+/* Raw 14 "Top Finishers and Masters" numbers per set (column order still being confirmed). */
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_AgeGroupSet]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_AgeGroupSet] (
+    EventId      INT            NOT NULL,
+    SetLetter    CHAR(1)        NOT NULL,
+    RawSettings  VARCHAR(200)   NOT NULL,
+    CONSTRAINT PK_{objectQualifier}BCRT_AgeGroupSet PRIMARY KEY (EventId, SetLetter)
+)
+GO
+
+/* Merged result per bib. Never holds email, phone or user fields. */
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'{databaseOwner}[{objectQualifier}BCRT_Result]') AND type = N'U')
+CREATE TABLE {databaseOwner}[{objectQualifier}BCRT_Result] (
+    EventId         INT            NOT NULL,
+    Bib             INT            NOT NULL,
+    FirstName       NVARCHAR(100)  NULL,
+    LastName        NVARCHAR(100)  NULL,
+    Gender          CHAR(1)        NULL,
+    Age             INT            NULL,
+    Division        NVARCHAR(100)  NULL,
+    City            NVARCHAR(100)  NULL,
+    State           NVARCHAR(50)   NULL,
+    TeamName        NVARCHAR(100)  NULL,
+    RegistrationId  NVARCHAR(50)   NULL,
+    GunStartMs      INT NULL, ChipStartMs INT NULL,
+    Split1Ms INT NULL, Split2Ms INT NULL, Split3Ms INT NULL, Split4Ms INT NULL, Split5Ms INT NULL,
+    Split6Ms INT NULL, Split7Ms INT NULL, Split8Ms INT NULL, Split9Ms INT NULL, Split10Ms INT NULL,
+    AdjustmentMs    INT NULL,
+    FinishMs        INT NULL,
+    GunElapsedMs    INT NULL,
+    ChipElapsedMs   INT NULL,
+    LastSeen        NVARCHAR(50)   NULL,
+    UpdatedUtc      DATETIME2      NOT NULL,
+    CONSTRAINT PK_{objectQualifier}BCRT_Result PRIMARY KEY (EventId, Bib)
+)
+GO

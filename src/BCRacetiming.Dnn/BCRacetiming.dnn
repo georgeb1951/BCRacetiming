@@ -1,0 +1,72 @@
+<dotnetnuke type="Package" version="6.0">
+  <packages>
+    <package name="BCRacetiming" type="Module" version="01.00.00">
+      <friendlyName>BC Race Timing</friendlyName>
+      <description>Live race results and leaderboards from Innovative Timing Systems Jaguar V7.</description>
+      <owner>
+        <name>BC Race Timing</name>
+        <organization>BC Race Timing</organization>
+        <url>https://bcracetiming.com</url>
+        <email></email>
+      </owner>
+      <license>Private. All rights reserved.</license>
+      <releaseNotes>Phase one: Jaguar upload, parsing, merging by bib, results API, event admin.</releaseNotes>
+      <dependencies>
+        <dependency type="CoreVersion">10.0.0</dependency>
+      </dependencies>
+      <components>
+        <component type="Script">
+          <scripts>
+            <basePath>DesktopModules\BCRacetiming</basePath>
+            <script type="Install">
+              <path>Providers\DataProviders\SqlDataProvider</path>
+              <name>01.00.00.SqlDataProvider</name>
+              <version>01.00.00</version>
+            </script>
+            <script type="UnInstall">
+              <path>Providers\DataProviders\SqlDataProvider</path>
+              <name>Uninstall.SqlDataProvider</name>
+              <version>01.00.00</version>
+            </script>
+          </scripts>
+        </component>
+        <component type="Module">
+          <desktopModule>
+            <moduleName>BCRacetiming</moduleName>
+            <foldername>BCRacetiming</foldername>
+            <businessControllerClass />
+            <supportedFeatures />
+            <moduleDefinitions>
+              <moduleDefinition>
+                <friendlyName>BC Race Timing</friendlyName>
+                <defaultCacheTime>0</defaultCacheTime>
+                <moduleControls>
+                  <moduleControl>
+                    <controlKey />
+                    <controlSrc>DesktopModules/BCRacetiming/View.ascx</controlSrc>
+                    <supportsPartialRendering>False</supportsPartialRendering>
+                    <controlTitle />
+                    <controlType>View</controlType>
+                    <viewOrder>0</viewOrder>
+                  </moduleControl>
+                </moduleControls>
+              </moduleDefinition>
+            </moduleDefinitions>
+          </desktopModule>
+        </component>
+        <component type="Assembly">
+          <assemblies>
+            <assembly><name>BCRacetiming.Dnn.dll</name><path>bin</path></assembly>
+            <assembly><name>BCRacetiming.Core.dll</name><path>bin</path></assembly>
+          </assemblies>
+        </component>
+        <component type="File">
+          <files>
+            <basePath>DesktopModules\BCRacetiming</basePath>
+            <file><name>View.ascx</name></file>
+          </files>
+        </component>
+      </components>
+    </package>
+  </packages>
+</dotnetnuke>
