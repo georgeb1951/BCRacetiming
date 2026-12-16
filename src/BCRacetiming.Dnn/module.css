@@ -45,3 +45,4 @@
 :where(.bcrt-admin) .bcrt-page legend { font-weight: bold; padding: 0 .3em; }
 :where(.bcrt-admin) .bcrt-views-choice label { margin: 0 1em 0 .25em; }
 :where(.bcrt-board) .bcrt-rotating { font-size: .85em; opacity: .75; margin-left: .5em; }
+:where(.bcrt-admin) .bcrt-admin-box > summary { cursor: pointer; margin-bottom: .5em; }

@@ -2,6 +2,8 @@
 <%-- Admins see event management above the leaderboard; everyone sees the leaderboard (js/leaderboard.js). --%>
 <div class="bcrt">
   <asp:Panel ID="pnlAdmin" runat="server" Visible="false" CssClass="bcrt-admin">
+   <details class="bcrt-admin-box" <%= AdminOpenAttr %>>
+    <summary><strong>Race timing admin</strong> (only you see this)</summary>
     <h3>Race events</h3>
     <details class="bcrt-help">
       <summary><strong>Help</strong></summary>
@@ -122,6 +124,7 @@
     </fieldset>
     <p><asp:Button ID="btnNew" runat="server" CssClass="btn btn-secondary" Text="Add event" OnClick="btnNew_Click" CausesValidation="false" /></p>
     <asp:Label ID="lblMessage" runat="server" EnableViewState="false" CssClass="text-success" />
+   </details>
   </asp:Panel>
 
   <asp:Panel ID="pnlPublic" runat="server">

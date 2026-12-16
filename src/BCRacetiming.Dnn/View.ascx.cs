@@ -44,8 +44,8 @@ namespace BCRacetiming.Dnn
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            pnlAdmin.Visible = IsEditable;
-            if (IsEditable && !IsPostBack) { BindEvents(); BindRaces(); }
+            pnlAdmin.Visible = CanManage;
+            if (CanManage && !IsPostBack) { BindEvents(); BindRaces(); }
             BindBoard();
         }
 
@@ -159,6 +159,23 @@ namespace BCRacetiming.Dnn
                 "<div class=\"bcrt-board\" data-event=\"{0}\" data-api=\"{1}\" data-race=\"{2}\" data-refresh=\"{3}\" data-views=\"{4}\" data-rotate=\"{5}\" data-top=\"{6}\"></div>",
                 id.Value, Server.HtmlEncode(api), Server.HtmlEncode(BoardRace() ?? ""), PageRefresh(), string.Join(",", PageViews()), RotateSeconds(), TopN());
         }
+
+        /// <summary>
+        /// Admin screen is shown to anyone allowed to edit this module, whether or not the page is in
+        /// DNN's Edit mode (IsEditable is only true in Edit mode, which resets when you log in again).
+        /// Outside Edit mode it starts collapsed so the page still looks like the public view.
+        /// </summary>
+        protected bool CanManage
+        {
+            get
+            {
+                return IsEditable || UserInfo.IsSuperUser ||
+                       DotNetNuke.Security.Permissions.ModulePermissionController.HasModuleAccess(
+                           DotNetNuke.Security.SecurityAccessLevel.Edit, "CONTENT", ModuleConfiguration);
+            }
+        }
+
+        protected string AdminOpenAttr { get { return IsEditable || IsPostBack ? "open" : ""; } }
 
         /// <summary>Is this event the one this page's leaderboard shows (pinned, or newest published)?</summary>
         protected bool IsShownHere(object eventId)
