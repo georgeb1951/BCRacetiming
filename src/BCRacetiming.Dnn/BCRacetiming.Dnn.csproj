@@ -8,6 +8,12 @@
     <AssemblyName>BCRacetiming.Dnn</AssemblyName>
     <Version>1.0.0</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <!-- CS0618: APIs DNN marks for removal in v12. Kept so the module still runs on DNN 10.0 to 10.3. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <!-- MSB3277: DNN's own packages disagree on Microsoft.Extensions.DependencyInjection versions. These are
+         compile-only references (never copied to the site), so the site's own copy is what runs. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <PackageVersionText>01.00.00</PackageVersionText>
   </PropertyGroup>
   <ItemGroup>
     <!-- DNN and Web API assemblies already exist on the site, so they are compile-only references. -->
@@ -27,5 +33,25 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="**\*.ascx;**\*.resx;**\*.SqlDataProvider;BCRacetiming.dnn;js\**;css\**" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
+  <!-- A Release build also produces the DNN install zip in <solution>\dist (no PowerShell needed). -->
+  <Target Name="BuildDnnInstallPackage" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <PkgStage>$(IntermediateOutputPath)package\</PkgStage>
+      <PkgDist>$(MSBuildProjectDirectory)\..\..\dist\</PkgDist>
+      <PkgZip>$(PkgDist)BCRacetiming_$(PackageVersionText)_Install.zip</PkgZip>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PkgStage)" />
+    <Copy SourceFiles="$(OutDir)BCRacetiming.Dnn.dll;$(OutDir)BCRacetiming.Core.dll" DestinationFolder="$(PkgStage)bin" />
+    <Copy SourceFiles="@(PkgSql)" DestinationFolder="$(PkgStage)Providers\DataProviders\SqlDataProvider" />
+    <Copy SourceFiles="View.ascx;module.css;BCRacetiming.dnn" DestinationFolder="$(PkgStage)" />
+    <Copy SourceFiles="js\leaderboard.js" DestinationFolder="$(PkgStage)js" />
+    <MakeDir Directories="$(PkgDist)" />
+    <ZipDirectory SourceDirectory="$(PkgStage)" DestinationFile="$(PkgZip)" Overwrite="true" />
+    <Message Importance="high" Text="DNN install package: $([System.IO.Path]::GetFullPath('$(PkgZip)'))" />
+  </Target>
+  <ItemGroup>
+    <PkgSql Include="Providers\DataProviders\SqlDataProvider\*.SqlDataProvider" />
   </ItemGroup>
 </Project>

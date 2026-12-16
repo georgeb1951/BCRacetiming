@@ -25,7 +25,7 @@ Jaguar's file format and the rules agreed so far are in [docs/jaguar-v7-format.m
 
 ## Install on the site
 
-1. In Visual Studio, build in Release, or run `src/BCRacetiming.Dnn/package.ps1` to produce `dist/BCRacetiming_01.00.00_Install.zip`.
+1. In Visual Studio, switch to **Release** and build. The install package appears at `dist/BCRacetiming_01.00.00_Install.zip` (the version comes from `PackageVersionText` in the .csproj; keep it in step with `BCRacetiming.dnn`).
 2. DNN: Settings > Extensions > Install Extension, upload the zip.
 3. Add the "BC Race Timing" module to a page. As an admin you'll see **Add event**; save one to get its upload key.
 4. Tick **Published** when results should be public, and click **Show on this page** to pin the event to that module
