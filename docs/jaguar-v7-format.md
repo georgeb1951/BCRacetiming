@@ -63,3 +63,10 @@ Update (George): Jaguar can merge split data into the finish or reporting laptop
 
 ## Platform facts (checked 2026-12-15)
 DNN 10 requires .NET Framework 4.8; SQL Server 2017/2019/2022 or Azure SQL; VS 2022 or 2026. Latest DotNetNuke.Core NuGet: 10.4.1 (targets net48).
+
+## From DefaultSettings.csv (George, 2026-12-15)
+- Jaguar's live files sit in `C:\CurrentRaceV7\`; it also keeps `C:\CurrentRaceLogsV7\AutoMerge\CurrentRaceDataV7.csv` and `C:\CurrentRaceV7\Reports\MergeData\MergedData.csv` (merge outputs).
+- A real triathlon row confirms the 34-column map: GunStart 0, ChipStart set, Split1-4 used, Finish set, GunElapsed 0, ChipElapsed set (col 19), SMSPhone col 27, Email col 28, UserField1 = registration source, UserField2 = wave text, IYRaceID col 33. So gun time can be missing: the ranker falls back to chip time.
+- DefaultSettings holds per-division wave start times (e.g. "MS Boys 3500,09:10:00") and the age-group set tab names (A is named "5k" in this file). Possible later use: gun time from division start when GunStart is 0.
+- DefaultSettings also holds credentials and network details, so it should never be uploaded to the site.
+- The "Top Finishers and Masters" values are not in DefaultSettings; still expected in the AgeGroupsV7 trailer.

@@ -35,16 +35,26 @@ namespace BCRacetiming.Core.Ranking
             return d == null || !d.IsStatusDivision;
         }
 
+        /// <summary>Gun time; falls back to chip time when the racer has no gun start (seen in tri data).</summary>
         public static TimeSpan? GunTime(RaceDataRow r)
+        {
+            return RawGunTime(r) ?? RawChipTime(r);
+        }
+
+        /// <summary>Chip time; falls back to gun time when there was no start mat.</summary>
+        public static TimeSpan? ChipTime(RaceDataRow r)
+        {
+            return RawChipTime(r) ?? RawGunTime(r);
+        }
+
+        private static TimeSpan? RawGunTime(RaceDataRow r)
         {
             return r.GunElapsed ?? JaguarTime.Elapsed(r.GunStart, r.Finish);
         }
 
-        public static TimeSpan? ChipTime(RaceDataRow r)
+        private static TimeSpan? RawChipTime(RaceDataRow r)
         {
-            if (r.ChipElapsed.HasValue) return r.ChipElapsed;
-            if (r.ChipStart.HasValue) return JaguarTime.Elapsed(r.ChipStart, r.Finish);
-            return GunTime(r);
+            return r.ChipElapsed ?? JaguarTime.Elapsed(r.ChipStart, r.Finish);
         }
 
         public static List<RankedResult> Rank(IEnumerable<RaceDataRow> rows, EventSettings settings, TimeBasis basis = TimeBasis.Gun)

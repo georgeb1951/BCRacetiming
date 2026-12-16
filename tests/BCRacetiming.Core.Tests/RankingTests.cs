@@ -52,5 +52,18 @@ namespace BCRacetiming.Core.Tests
             Assert.Equal("9 and Under", r.Single(x => x.Racer.Bib == 2323).AgeGroup);
             Assert.All(r.Where(x => x.AgeGroup != null && !x.ExcludedFromAgeGroup), x => Assert.NotNull(x.AgeGroupPlace));
         }
+    
+
+        [Fact]
+        public void Chip_only_racer_still_ranks()
+        {
+            // Shape of a real Jaguar tri row: no gun start, chip start, 4 splits, chip elapsed, private columns blank.
+            var line = "8,Test,Racer,0,17:46:59.958,17:51:09.888,17:53:54.671,17:54:00.296,17:54:31.770,0,0,0,0,0,0,0,17:57:22.449,0,00:10:22.491,11,Kids Tri 11-14,M,Littleton,CO, , , , , , , , ,4121925, ";
+            var row = RaceDataParser.Parse(line).Single();
+            Assert.Equal(System.TimeSpan.Parse("17:54:31.770"), row.Splits[3]);
+            var r = Ranker.Rank(new[] { row }, null).Single();
+            Assert.Equal(System.TimeSpan.Parse("00:10:22.491"), r.GunTime);
+            Assert.Equal(1, r.OverallPlace);
+        }
     }
 }
