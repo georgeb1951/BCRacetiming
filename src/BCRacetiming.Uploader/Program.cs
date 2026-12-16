@@ -44,6 +44,8 @@ namespace BCRacetiming.Uploader
             Console.Title = "BCRT Uploader - " + _laptop + " (" + _role + ")";
             Log("Watching " + _folder + " for event " + _eventId + " as " + _laptop + " (" + _role + ")");
             Ping();
+            if (!File.Exists(Path.Combine(_folder, "CurrentRaceDataV7.csv")))
+                Log("WARNING: no CurrentRaceDataV7.csv in " + _folder + ". Is JaguarFolder right? (Jaguar normally uses C:\\CurrentRaceV7)");
 
             using (var watcher = new FileSystemWatcher(_folder, "*.csv") { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName })
             {
